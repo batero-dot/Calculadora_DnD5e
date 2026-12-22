@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compendio D&amp;D 5e — Consulta Rápida en Mesa</title>
+<style>
+  :root {
+    --bg: #f5efe3;
+    --bg-elev: #fbf7ee;
+    --bg-card: #fffdf8;
+    --bg-muted: #ece3d0;
+    --text: #2a211b;
+    --text-muted: #66584b;
+    --border: #d5c7ae;
+    --accent: #8b261d;
+    --accent-hover: #6d1b14;
+    --accent-soft: #f5e2de;
+    --gold: #9a6e1f;
+    --gold-soft: #f7eed6;
+    --badge-bg: #e8dec8;
+    --badge-text: #47392d;
+    --ok-bg: #e3f0e5;
+    --ok-text: #1f5c2e;
+    --ro-bg: #e2eaf6;
+    --ro-text: #1f457d;
+    --hb-bg: #efe3f5;
+    --hb-text: #5a247a;
+    --shadow: 0 2px 8px rgba(42, 33, 27, 0.08);
+    --radius: 10px;
+  }
+  [data-theme="dark"] {
+    --bg: #161412;
+    --bg-elev: #1f1c19;
+    --bg-card: #25211d;
+    --bg-muted: #2f2a24;
+    --text: #ece4d8;
+    --text-muted: #a99d8f;
+    --border: #3d352d;
+    --accent: #d45b4f;
+    --accent-hover: #e57368;
+    --accent-soft: #3a221f;
+    --gold: #d6a94f;
+    --gold-soft: #332a19;
+    --badge-bg: #352e27;
+    --badge-text: #dfd4c3;
+    --ok-bg: #1e3323;
+    --ok-text: #8ad69b;
+    --ro-bg: #1c2a3e;
+    --ro-text: #8ab8f0;
+    --hb-bg: #2e1f38;
+    --hb-text: #cfa2ed;
+    --shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  h1, h2, h3, h4, .serif {
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  }
+
+  /* Header */
+  header {
+    background: var(--bg-elev);
+    border-bottom: 2px solid var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow);
+  }
+  .header-top {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 10px 18px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--accent);
+    letter-spacing: 0.3px;
+  }
+  .brand small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: inherit;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .quick-search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 240px;
+    justify-content: space-between;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--accent);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.86rem;
+    transition: all 0.15s;
+  }
+  .quick-search-trigger:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--bg-muted);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .btn-sm { padding: 4px 9px; font-size: 0.79rem; }
+
+  /* Tabs */
+  nav.tabs {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 14px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 9px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-count {
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-weight: 700;
+  }
+  .tab-btn.active .tab-count {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 16px 18px 28px;
+  }
+
+  /* Controls / Filters Bar */
+  .filters-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+  .search-input {
+    flex: 1 1 240px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.92rem;
+  }
+  .search-input:focus, select:focus, input[type="number"]:focus {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+  }
+  select, input[type="number"] {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.86rem;
+  }
+  label.check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 0.83rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  label.check-pill:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .results-meta {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Grid & Cards */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.12s;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    line-height: 1.25;
+  }
+  .fav-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--text-muted);
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+  .fav-btn.is-fav { color: var(--gold); }
+  .card-sub {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .badge {
+    font-size: 0.73rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-weight: 600;
+  }
+  .badge-accent { background: var(--accent-soft); color: var(--accent); }
+  .badge-gold { background: var(--gold-soft); color: var(--gold); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .badge-ro { background: var(--ro-bg); color: var(--ro-text); }
+  .badge-hb { background: var(--hb-bg); color: var(--hb-text); }
+  .card-snippet {
+    font-size: 0.85rem;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Split layout for Classes */
+  .class-layout {
+    display: grid;
+    grid-template-columns: 255px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .class-layout { grid-template-columns: 1fr; }
+  }
+  .class-sidebar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar-group-lbl {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 6px 8px 2px;
+  }
+  .class-item {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .class-item:hover { background: var(--bg-muted); }
+  .class-item.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .detail-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .subtab-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .subtab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 10px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-muted);
+    font-weight: 700;
+    color: var(--text);
+  }
+  tr:nth-child(even) td { background: rgba(128, 110, 80, 0.05); }
+  tr:last-child td { border-bottom: none; }
+
+  /* Prose rendering */
+  .prose p { margin: 0 0 9px; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose ul { margin: 4px 0 11px 20px; padding: 0; }
+  .prose li { margin-bottom: 4px; }
+  .prose .subhead {
+    font-family: Georgia, serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 15px 0 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2px;
+  }
+  .pre-table {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.81rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    line-height: 1.45;
+  }
+
+  /* Stat summary grid */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .meta-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 11px;
+  }
+  .meta-box .lbl {
+    font-size: 0.71rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .meta-box .val {
+    font-size: 0.91rem;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* Callouts */
+  .callout {
+    border-left: 4px solid var(--gold);
+    background: var(--gold-soft);
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 0.87rem;
+  }
+  .callout-ok {
+    border-left-color: var(--ok-text);
+    background: var(--ok-bg);
+    color: var(--ok-text);
+  }
+  .callout-accent {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Spell inline link */
+  .spell-link {
+    color: var(--accent);
+    text-decoration: underline dotted;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .spell-link:hover { text-decoration: underline solid; }
+
+  /* Modal & Global Quick Search */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 6, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 200;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    max-width: 800px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  }
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .modal-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-footer {
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-elev);
+    border-radius: 0 0 10px 10px;
+  }
+
+  /* Global Search Palette (Ctrl+K) */
+  .palette-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 8, 6, 0.7);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 7vh 16px 16px;
+    z-index: 260;
+  }
+  .palette-backdrop.open { display: flex; }
+  .palette-box {
+    background: var(--bg-card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+  .palette-input-wrap {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--bg-elev);
+  }
+  .palette-input-wrap input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 1.05rem;
+    outline: none;
+  }
+  .palette-results {
+    overflow-y: auto;
+    padding: 8px 10px 12px;
+    flex: 1;
+  }
+  .palette-cat {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    font-weight: 800;
+    padding: 8px 8px 4px;
+  }
+  .palette-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .palette-item:hover, .palette-item.sel {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .palette-item .p-main {
+    min-width: 0;
+  }
+  .palette-item .p-title {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.94rem;
+  }
+  .palette-item .p-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .palette-footer {
+    padding: 7px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Accordion for Subclasses & Rules */
+  .accordion {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .accordion-btn {
+    width: 100%;
+    background: var(--bg);
+    border: none;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .accordion-btn:hover { background: var(--bg-muted); }
+  .accordion-body {
+    display: none;
+    padding: 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .accordion.open .accordion-body { display: block; }
+  .accordion.open .accordion-btn { color: var(--accent); background: var(--accent-soft); }
+
+  /* Rules Quick Grid */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 12px;
+  }
+  .rule-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    box-shadow: var(--shadow);
+  }
+  .rule-card h3 {
+    margin: 0 0 6px;
+    font-size: 1.02rem;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .rule-card ul {
+    margin: 4px 0 0 18px;
+    padding: 0;
+    font-size: 0.85rem;
+  }
+  .rule-card li { margin-bottom: 4px; }
+  .rule-card p { margin: 0 0 6px; font-size: 0.86rem; }
+
+  /* Multiclass Calculator */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .calc-row {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .calc-row input { width: 62px; text-align: center; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 300;
+  }
+  .toast.show { opacity: 1; }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon">D20</div>
+      <div>
+        <h1>Compendio D&amp;D 5e</h1>
+        <small id="brandSub">Consulta rápida en mesa &bull; Edición Offline Interactiva</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="quick-search-trigger" onclick="openPalette()" title="Buscar en todo el compendio (Ctrl+K o /)">
+        <span>&#128269; Buscar en todo el compendio...</span>
+        <span class="kbd">Ctrl+K</span>
+      </button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">Modo Oscuro</button>
+    </div>
+  </div>
+  <nav class="tabs" id="mainTabs">
+    <button class="tab-btn active" data-tab="reglas">Reglas de Mesa</button>
+    <button class="tab-btn" data-tab="hechizos">Hechizos <span class="tab-count" id="cnt-hechizos">0</span></button>
+    <button class="tab-btn" data-tab="clases">Clases y Subclases <span class="tab-count" id="cnt-clases">0</span></button>
+    <button class="tab-btn" data-tab="razas">Razas <span class="tab-count" id="cnt-razas">0</span></button>
+    <button class="tab-btn" data-tab="dotes">Dotes <span class="tab-count" id="cnt-dotes">0</span></button>
+    <button class="tab-btn" data-tab="trasfondos">Trasfondos <span class="tab-count" id="cnt-trasfondos">0</span></button>
+    <button class="tab-btn" data-tab="equipo">Equipo</button>
+    <button class="tab-btn" data-tab="multiclase">Multiclase</button>
+    <button class="tab-btn" data-tab="favoritos">&#9733; Favoritos <span class="tab-count" id="cnt-favoritos">0</span></button>
+  </nav>
+</header>
+
+<main id="app">
+  <div class="empty-state">Cargando compendio... Asegúrate de mantener la carpeta <code>datos/</code> junto a <code>Compendio_DnD5e.html</code>.</div>
+</main>
+
+<!-- Buscador Global Instantáneo (Ctrl+K / /) -->
+<div class="palette-backdrop" id="paletteBackdrop" onclick="if(event.target===this) closePalette()">
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Búsqueda global">
+    <div class="palette-input-wrap">
+      <span style="font-size:1.1rem;">&#128269;</span>
+      <input type="text" id="paletteInput" placeholder="Escribe cualquier condición, conjuro, clase, subclase, raza, dote o arma..." autocomplete="off">
+      <button class="btn btn-sm" onclick="closePalette()">Esc</button>
+    </div>
+    <div class="palette-results" id="paletteResults"></div>
+    <div class="palette-footer">
+      <span><span class="kbd">&uarr;</span> <span class="kbd">&darr;</span> navegar &bull; <span class="kbd">Enter</span> abrir &bull; <span class="kbd">Esc</span> cerrar</span>
+      <span id="paletteStatus">Búsqueda instantánea en todo el compendio</span>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal (con historial de navegación para enlaces entre hechizos) -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div style="min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="modalBackBtn" style="display:none;" onclick="modalBack()">&larr; Volver</button>
+          <h2 id="modalTitle"></h2>
+        </div>
+        <div class="card-sub" id="modalSubtitle" style="margin-top:3px;"></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+        <button class="fav-btn" id="modalFavBtn" title="Guardar en Favoritos">&#9734;</button>
+        <button class="btn btn-sm" onclick="closeModal()">Cerrar &#10005;</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <span id="modalMeta" style="font-size:0.8rem;color:var(--text-muted);"></span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm" id="modalCopyBtn">Copiar texto</button>
+        <button class="btn btn-sm btn-primary" onclick="closeModal()">Listo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Datos base del compendio (offline, sin servidor ni CORS) -->
+<script src="datos/hechizos.js"></script>
+<script src="datos/razas.js"></script>
+<script src="datos/clases.js"></script>
+<script src="datos/trasfondos.js"></script>
+<script src="datos/dotes.js"></script>
+<script src="datos/equipo.js"></script>
+<script src="datos/multiclase.js"></script>
+<script src="datos/ajustes.js"></script>
+
+<!-- Módulos opcionales (Homebrew y Ragnarok Online — si no existen en la carpeta se omiten sin error) -->
+<script src="datos/homebrew/clases_homebrew.js"></script>
+<script src="datos/homebrew/equipo_homebrew.js"></script>
+<script src="datos/homebrew/hechizos_hoja_espiritual.js"></script>
+<script src="datos/ro/clases_ro.js"></script>
+<script src="datos/ro/subclases_ro.js"></script>
+<script src="datos/ro/hechizos_ro.js"></script>
+<script src="datos/ro/equipo_ro.js"></script>
+
+<script>
+(function() {
+  window.DND_DATA = window.DND_DATA || {};
+  const DATA = window.DND_DATA;
+
+  // =========================================================================
+  // PANTALLA RÁPIDA DE REGLAS DE MESA (D&D 5e)
+  // =========================================================================
+  const TABLE_RULES = {
+    condiciones: [
+      { id: "agarrado", nombre: "Agarrado", puntos: ["La velocidad de la criatura pasa a ser 0 pies y no puede beneficiarse de bonificadores a su velocidad.", "Termina si el captor queda incapacitado o un efecto aleja a la criatura del alcance del captor."] },
+      { id: "apresado", nombre: "Apresado (Restrained)", puntos: ["Velocidad 0 pies y sin bonificadores a velocidad.", "Ataques contra la criatura tienen ventaja; los ataques de la criatura tienen desventaja.", "Desventaja en tiradas de salvación de Destreza."] },
+      { id: "asustado", nombre: "Asustado (Frightened)", puntos: ["Desventaja en pruebas de característica y tiradas de ataque mientras la fuente de su miedo esté en su línea de visión.", "No puede acercarse voluntariamente a la fuente de su miedo."] },
+      { id: "aturdido", nombre: "Aturdido (Stunned)", puntos: ["Queda incapacitado, no puede moverse y solo habla con dificultad.", "Falla automáticamente salvaciones de Fuerza y Destreza.", "Ataques contra la criatura tienen ventaja."] },
+      { id: "cegado", nombre: "Cegado (Blinded)", puntos: ["Falla automáticamente cualquier prueba de característica que requiera vista.", "Ataques contra la criatura tienen ventaja; sus propios ataques tienen desventaja."] },
+      { id: "derribado", nombre: "Derribado (Prone)", puntos: ["Solo puede moverse arrastrándose (cada pie cuesta +1 pie) salvo que se levante gastando la mitad de su velocidad.", "Desventaja en sus tiradas de ataque.", "Ataques contra ella a 5 pies tienen ventaja; ataques a más de 5 pies tienen desventaja."] },
+      { id: "ensordecido", nombre: "Ensordecido (Deafened)", puntos: ["No puede oír y falla automáticamente pruebas de característica que requieran el oído."] },
+      { id: "envenenado", nombre: "Envenenado (Poisoned)", puntos: ["Desventaja en tiradas de ataque y pruebas de característica."] },
+      { id: "hechizado", nombre: "Hechizado (Charmed)", puntos: ["No puede atacar al encantador ni elegirlo como objetivo de habilidades o efectos mágicos dañinos.", "El encantador tiene ventaja en pruebas de característica para interactuar socialmente con la criatura."] },
+      { id: "incapacitado", nombre: "Incapacitado (Incapacitated)", puntos: ["No puede realizar acciones ni reacciones (y pierde concentración en conjuros)."] },
+      { id: "inconsciente", nombre: "Inconsciente (Unconscious)", puntos: ["Incapacitado, no puede moverse ni hablar y no es consciente de su entorno.", "Suelta lo que sostenga y cae derribado.", "Falla automáticamente salvaciones de Fuerza y Destreza.", "Ataques contra ella tienen ventaja; cualquier ataque que impacte desde 5 pies es impacto crítico automático."] },
+      { id: "invisible", nombre: "Invisible", puntos: ["Imposible de ver sin magia o sentido especial; cuenta como muy oscurecido para esconderse (su ubicación aún puede detectarse por ruido o huellas).", "Ataques contra ella tienen desventaja; sus ataques tienen ventaja."] },
+      { id: "paralizado", nombre: "Paralizado (Paralyzed)", puntos: ["Incapacitado y no puede moverse ni hablar.", "Falla automáticamente salvaciones de Fuerza y Destreza.", "Ataques contra ella tienen ventaja; cualquier impacto desde 5 pies es impacto crítico automático."] },
+      { id: "petrificado", nombre: "Petrificado (Petrified)", puntos: ["Transformado en sustancia sólida (peso ×10), deja de envejecer.", "Incapacitado, sin movimiento/habla, sin conciencia del entorno; falla salvaciones de Fuerza y Destreza.", "Ataques contra ella tienen ventaja. Resistencia a todo daño; inmune a veneno y enfermedad."] },
+      { id: "agotamiento", nombre: "Agotamiento (Niveles 1–6)", puntos: ["Nivel 1: Desventaja en pruebas de característica.", "Nivel 2: Velocidad reducida a la mitad.", "Nivel 3: Desventaja en tiradas de ataque y tiradas de salvación.", "Nivel 4: Puntos de golpe máximos reducidos a la mitad.", "Nivel 5: Velocidad reducida a 0 pies.", "Nivel 6: Muerte. (Un descanso largo con comida y agua reduce 1 nivel)."] }
+    ],
+    acciones: [
+      { id: "act_atacar", nombre: "Atacar", tipo: "Acción", desc: "Realizas 1 ataque cuerpo a cuerpo o a distancia (más si tienes Ataque Adicional). Puedes sustituir ataques por Agarrar o Empujar." },
+      { id: "act_conjuro", nombre: "Lanzar un Conjuro", tipo: "Acción / Adic. / Reacc.", desc: "Si lanzas un conjuro con acción adicional, el único otro conjuro que puedes lanzar en ese turno es un truco con tiempo de 1 acción." },
+      { id: "act_correr", nombre: "Correr (Dash)", tipo: "Acción", desc: "Ganas movimiento adicional igual a tu velocidad actual para este turno." },
+      { id: "act_destrabarse", nombre: "Destrabarse (Disengage)", tipo: "Acción", desc: "Tu movimiento no provoca ataques de oportunidad durante el resto del turno." },
+      { id: "act_esquivar", nombre: "Esquivar (Dodge)", tipo: "Acción", desc: "Hasta el inicio de tu siguiente turno, los ataques contra ti de atacantes que puedas ver tienen desventaja y tienes ventaja en salvaciones de Destreza (se pierde si quedas incapacitado o velocidad 0)." },
+      { id: "act_ayudar", nombre: "Ayudar (Help)", tipo: "Acción", desc: "Otorgas ventaja a la siguiente prueba de característica de un aliado, o ventaja a su primera tirada de ataque contra un objetivo a 5 pies de ti antes de tu próximo turno." },
+      { id: "act_esconderse", nombre: "Esconderse (Hide)", tipo: "Acción", desc: "Realizas una prueba de Destreza (Sigilo) enfrentada a la Percepción Pasiva (o prueba de Percepción) de quienes te buscan." },
+      { id: "act_preparar", nombre: "Preparar (Ready)", tipo: "Acción + Reacción", desc: "Defines un detonante y una acción/movimiento. Si preparas un conjuro (tiempo 1 acción), gastas el espacio ahora y mantienes concentración hasta usar tu reacción antes de tu próximo turno." },
+      { id: "act_buscar", nombre: "Buscar (Search)", tipo: "Acción", desc: "Realizas una prueba de Sabiduría (Percepción) o Inteligencia (Investigación) para encontrar algo oculto." },
+      { id: "act_objeto", nombre: "Usar un Objeto", tipo: "Acción", desc: "Interactuar con un segundo objeto en el turno (el primero es gratis), beber una poción o activar un objeto que requiera acción." },
+      { id: "act_agarrar", nombre: "Agarrar (Grapple)", tipo: "Ataque especial", desc: "Objetivo máximo 1 tamaño mayor y con 1 mano libre: tu Atletismo contra Atletismo o Acrobacias del objetivo. Si ganas, queda Agarrado." },
+      { id: "act_empujar", nombre: "Empujar (Shove)", tipo: "Ataque especial", desc: "Objetivo máximo 1 tamaño mayor: tu Atletismo contra Atletismo o Acrobacias del objetivo. Si ganas, lo derribas (Prone) o lo empujas 5 pies." },
+      { id: "act_dos_armas", nombre: "Combate con Dos Armas", tipo: "Acción adicional", desc: "Si atacas con un arma ligera cuerpo a cuerpo en una mano, puedes usar acción adicional para atacar con otra arma ligera en la otra mano (sin sumar mod. al daño salvo negativo o Estilo)." },
+      { id: "act_oportunidad", nombre: "Ataque de Oportunidad", tipo: "Reacción", desc: "Cuando una criatura hostil que puedas ver sale de tu alcance, puedes usar tu reacción para hacer 1 ataque cuerpo a cuerpo contra ella antes de que salga." }
+    ],
+    referencias: [
+      {
+        id: "ref_cobertura", titulo: "Cobertura",
+        filas: [
+          ["Media cobertura (1/2)", "+2 a CA y salvaciones de Destreza (muro bajo, mueble, otra criatura)."],
+          ["Tres cuartos (3/4)", "+5 a CA y salvaciones de Destreza (rastrillo, aspillera, tronco grueso)."],
+          ["Cobertura total", "No puede ser objetivo directo de ataques o conjuros (sí afectado por áreas que rodeen)."]
+        ]
+      },
+      {
+        id: "ref_vision", titulo: "Luz, Oscurecimiento y Visión",
+        filas: [
+          ["Luz tenue (ligeramente oscurecido)", "Desventaja en pruebas de Sabiduría (Percepción) basadas en la vista."],
+          ["Oscuridad / niebla densa (muy oscurecido)", "Cuenta efectivamente como Cegado al intentar ver algo dentro del área."],
+          ["Visión en la oscuridad", "Trata luz tenue como brillante y oscuridad como luz tenue (en blanco y negro) hasta su alcance."],
+          ["Visión ciega (Blindsight)", "Percibe el entorno sin vista (ignora ceguera, oscuridad e invisibilidad en su radio)."],
+          ["Visión verdadera (Truesight)", "Ve en oscuridad mágica y normal, criaturas/objetos invisibles, ilusiones visuales, formas verdaderas y Plano Etéreo."]
+        ]
+      },
+      {
+        id: "ref_concentracion", titulo: "Concentración y Salvaciones de Muerte",
+        filas: [
+          ["Daño en Concentración", "Salvación de Constitución CD 10 o la mitad del daño recibido (lo que sea mayor), por cada fuente de daño."],
+          ["Romper Concentración", "Lanzar otro conjuro con concentración, quedar incapacitado o morir."],
+          ["Salvación de Muerte", "Al iniciar turno con 0 PG tira d20: 10+ éxito, 9- fallo. Con 3 éxitos quedas estable; con 3 fallos mueres."],
+          ["1 o 20 en Muerte", "Un 1 cuenta como 2 fallos; un 20 recupera 1 PG inmediatamente. Daño a 0 PG = 1 fallo (2 fallos si es crítico)."]
+        ]
+      },
+      {
+        id: "ref_descansos", titulo: "Descansos, Caídas, Saltos y Asfixia",
+        filas: [
+          ["Descanso Corto (1 hora)", "Puedes gastar Dados de Golpe (tirada + mod. CON cada uno) y recuperas rasgos de descanso corto."],
+          ["Descanso Largo (8 horas, 1 cada 24 h)", "Recuperas todos tus PG, espacios de conjuro y hasta la mitad de tus Dados de Golpe totales (mín. 1)."],
+          ["Caídas", "1d6 contundente por cada 10 pies caídos (máximo 20d6) y caes Derribado si recibes daño."],
+          ["Salto Largo", "Con carrera (10 pies): distancia en pies = puntuación de FUE (sin carrera: la mitad)."],
+          ["Salto Alto", "Con carrera (10 pies): 3 + mod. FUE pies (sin carrera: la mitad). Alcance con brazos: altura + 1,5 × tu estatura."],
+          ["Asfixia", "Aguantas la respiración 1 + mod. CON minutos (mín. 30 s). Al quedarte sin aire sobrevives mod. CON rondas (mín. 1) antes de caer a 0 PG."]
+        ]
+      },
+      {
+        id: "ref_cds", titulo: "Dificultades (CD) y Ritmo de Viaje",
+        filas: [
+          ["CD 5 / 10 / 15", "Muy fácil (5) • Fácil (10) • Moderada (15)"],
+          ["CD 20 / 25 / 30", "Difícil (20) • Muy difícil (25) • Casi imposible (30)"],
+          ["Viaje Rápido", "400 pies/min • 4 millas/h • 30 millas/día (-5 a Percepción Pasiva)."],
+          ["Viaje Normal", "300 pies/min • 3 millas/h • 24 millas/día (sin penalización)."],
+          ["Viaje Lento", "200 pies/min • 2 millas/h • 18 millas/día (permite usar Sigilo)."]
+        ]
+      },
+      {
+        id: "ref_tamanos", titulo: "Tamaños y Estilo de Vida (Costes por día)",
+        filas: [
+          ["Diminuto / Pequeño / Mediano", "2,5×2,5 pies / 5×5 pies / 5×5 pies."],
+          ["Grande / Enorme / Gargantuesco", "10×10 pies / 15×15 pies / 20×20 pies o más."],
+          ["Estilo de Vida (diario)", "Miserable (gratis) • Escuálido (1 pp) • Pobre (2 pp) • Modesto (1 po) • Cómodo (2 po) • Acomodado (4 po) • Aristocrático (10+ po)."],
+          ["Posada y Comida (Modesto)", "Habitación 5 pp/noche • Comida 3 pp • Jarra de cerveza 4 pc • Antorcha 1 pc • Raciones (1 día) 5 pp."]
+        ]
+      }
+    ]
+  };
+
+  // =========================================================================
+  // NORMALIZACIÓN, AJUSTES Y FUSIÓN DE MÓDULOS (OFICIAL + HOMEBREW + RO)
+  // =========================================================================
+  const state = {
+    tab: "reglas",
+    rlSearch: "", rlSec: "todas",
+    spSearch: "", spLevel: "", spClass: "", spSchool: "", spSource: "", spOrigin: "",
+    spConc: false, spRitual: false, spCorrected: false, spLimit: 60,
+    rzSearch: "", rzCat: "",
+    clSelected: 0, clSubtab: "resumen", clSubSearch: "", clOriginFilter: "",
+    trSearch: "", trCat: "",
+    dtSearch: "", dtTipo: "", dtFuente: "",
+    eqSubtab: "armas", eqSearch: "",
+    mcLevels: {
+      "Artificiero": 0, "Bardo": 0, "Clérigo": 0, "Druida": 0, "Hechicero": 0, "Mago": 0,
+      "Explorador": 0, "Paladín": 0, "Guerrero (Caballero Arcano)": 0, "Pícaro (Bribón Arcano)": 0, "Brujo": 0
+    },
+    favs: loadFavs()
+  };
+
+  let allClasses = [];
+  let allSpells = [];
+  let allWeapons = [];
+  let spellMapByNorm = new Map();
+  let spellLinkRegex = null;
+  let globalIndex = [];
+  let modalStack = [];
+  let currentModalPayload = null;
+  let paletteItems = [];
+  let paletteSel = 0;
+  let hasHB = false;
+  let hasRO = false;
+
+  function norm(s) {
+    return (s || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+  function esc(s) {
+    return (s === null || s === undefined ? "" : String(s))
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fixName(n, clase, nivel, subclase) {
+    const aj = window.DND_AJUSTES;
+    if (!aj || !n) return n || "";
+    if (typeof aj.resolver === "function") return aj.resolver(n, clase, nivel, subclase);
+    const m = aj.renombrar || {};
+    return m[n] || n;
+  }
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+  function loadFavs() {
+    try { return JSON.parse(localStorage.getItem("dnd5e_favs") || "[]"); }
+    catch { return []; }
+  }
+  function saveFavs() {
+    try { localStorage.setItem("dnd5e_favs", JSON.stringify(state.favs)); } catch {}
+    updateCounts();
+  }
+  function favKey(type, id) { return type + ":" + id; }
+  function isFav(type, id) { return state.favs.includes(favKey(type, id)); }
+
+  window.toggleFav = function(type, id, ev) {
+    if (ev) ev.stopPropagation();
+    const k = favKey(type, id);
+    const i = state.favs.indexOf(k);
+    if (i >= 0) { state.favs.splice(i, 1); toast("Quitado de Favoritos"); }
+    else { state.favs.push(k); toast("Guardado en Favoritos"); }
+    saveFavs();
+    render();
+  };
+
+  window.toggleTheme = function() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const next = dark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    document.getElementById("themeBtn").textContent = next === "dark" ? "Modo Pergamino" : "Modo Oscuro";
+    try { localStorage.setItem("dnd5e_theme", next); } catch {}
+  };
+  (function initTheme() {
+    try {
+      if (localStorage.getItem("dnd5e_theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("themeBtn").textContent = "Modo Pergamino";
+      }
+    } catch {}
+  })();
+
+  function originBadge(orig) {
+    if (orig === "ro") return '<span class="badge badge-ro">RO</span>';
+    if (orig === "homebrew") return '<span class="badge badge-hb">Homebrew</span>';
+    return "";
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // Fusión limpia de datos oficiales + Homebrew + RO + índices de búsqueda global y enlaces a conjuros
+  function buildIndexes() {
+    // 1. Hechizos (Oficiales + RO + etiquetas Hoja Espiritual)
+    const spById = new Map();
+    (DATA.hechizos || []).forEach(sp => {
+      spById.set(sp.id, Object.assign({}, sp, { _origen: sp._origen || "oficial", clases: Array.isArray(sp.clases) ? [...sp.clases] : [] }));
+    });
+    if (DATA.hechizos_hoja_espiritual && Array.isArray(DATA.hechizos_hoja_espiritual.lista_base)) {
+      hasHB = true;
+      DATA.hechizos_hoja_espiritual.lista_base.forEach(x => {
+        const sp = spById.get(x.id);
+        if (sp && !sp.clases.includes("Hoja Espiritual")) sp.clases.push("Hoja Espiritual");
+      });
+    }
+    if (Array.isArray(DATA.hechizos_ro)) {
+      hasRO = true;
+      DATA.hechizos_ro.forEach(sp => {
+        if (!spById.has(sp.id)) {
+          spById.set(sp.id, Object.assign({}, sp, { _origen: "ro", clases: Array.isArray(sp.clases) ? [...sp.clases] : [] }));
+        }
+      });
+    }
+    allSpells = [...spById.values()];
+
+    // Índice rápido de hechizos para auto-enlaces dentro de descripciones
+    spellMapByNorm = new Map();
+    const linkNames = [];
+    allSpells.forEach(sp => {
+      const names = [sp.nombre, fixName(sp.nombre)];
+      names.forEach(nm => {
+        const key = norm(nm);
+        if (key && !spellMapByNorm.has(key)) {
+          spellMapByNorm.set(key, sp);
+          if (nm.length >= 8 && (nm.includes(" ") || nm.length >= 11)) {
+            linkNames.push(escapeRegex(nm));
+          }
+        }
+      });
+    });
+    linkNames.sort((a, b) => b.length - a.length);
+    spellLinkRegex = linkNames.length ? new RegExp("\\b(" + linkNames.join("|") + ")\\b", "gi") : null;
+
+    // 2. Clases (Oficiales + Subclases RO adheridas + Clases Homebrew + Clases RO como Novice)
+    const roSubsByBase = new Map();
+    if (Array.isArray(DATA.subclases_ro) && DATA.subclases_ro.length) {
+      hasRO = true;
+      DATA.subclases_ro.forEach(s => {
+        const bid = Number(s.clase_base_id);
+        if (!roSubsByBase.has(bid)) roSubsByBase.set(bid, []);
+        roSubsByBase.get(bid).push(Object.assign({}, s, { _origen: "ro" }));
+      });
+    }
+    const baseClasses = (DATA.clases || []).map(c => {
+      const subs = (c.subclases || []).map(s => Object.assign({}, s, { _origen: "oficial" }));
+      const roList = roSubsByBase.get(c.id) || [];
+      return Object.assign({}, c, { _origen: "oficial", subclases: subs.concat(roList) });
+    });
+    const hbClasses = Array.isArray(DATA.clases_homebrew)
+      ? (hasHB = true, DATA.clases_homebrew.map(c => Object.assign({}, c, { _origen: "homebrew", subclases: (c.subclases || []).map(s => Object.assign({}, s, { _origen: "homebrew" })) })))
+      : [];
+    const roClasses = Array.isArray(DATA.clases_ro)
+      ? (hasRO = true, DATA.clases_ro.map(c => Object.assign({}, c, { _origen: "ro", subclases: (c.subclases || []).map(s => Object.assign({}, s, { _origen: "ro" })) })))
+      : [];
+    allClasses = baseClasses.concat(hbClasses, roClasses);
+
+    // 3. Armas (Oficiales + Shinobi Homebrew + Armas RO)
+    const eq = DATA.equipo || {};
+    allWeapons = (eq.armas || []).map(w => Object.assign({}, w, { _origen: "oficial" }));
+    if (DATA.equipo_homebrew && Array.isArray(DATA.equipo_homebrew.armas_shinobi)) {
+      hasHB = true;
+      DATA.equipo_homebrew.armas_shinobi.forEach(w => allWeapons.push(Object.assign({}, w, { _origen: "homebrew" })));
+    }
+    if (DATA.equipo_ro && Array.isArray(DATA.equipo_ro.armas_ro)) {
+      hasRO = true;
+      DATA.equipo_ro.armas_ro.forEach(w => allWeapons.push(Object.assign({}, w, { _origen: "ro" })));
+    }
+
+    // Subtítulo dinámico indicando módulos cargados
+    const mods = ["Oficial"];
+    if (hasHB) mods.push("Homebrew");
+    if (hasRO) mods.push("Ragnarok Online");
+    if (window.DND_AJUSTES) mods.push("Ajustes");
+    const bsub = document.getElementById("brandSub");
+    if (bsub) bsub.textContent = "Consulta rápida en mesa • Módulos activos: " + mods.join(" + ");
+
+    // 4. Construir Índice Global de Búsqueda (Ctrl+K)
+    globalIndex = [];
+    TABLE_RULES.condiciones.forEach(c => {
+      globalIndex.push({ cat: "Reglas de Mesa", title: c.nombre, sub: "Condición", search: norm(c.nombre + " " + c.puntos.join(" ")), action: () => openRuleModal("cond", c.id) });
+    });
+    TABLE_RULES.acciones.forEach(a => {
+      globalIndex.push({ cat: "Reglas de Mesa", title: a.nombre, sub: "Acción (" + a.tipo + ")", search: norm(a.nombre + " " + a.tipo + " " + a.desc), action: () => openRuleModal("act", a.id) });
+    });
+    TABLE_RULES.referencias.forEach(r => {
+      globalIndex.push({ cat: "Reglas de Mesa", title: r.titulo, sub: "Referencia rápida", search: norm(r.titulo + " " + r.filas.map(f => f.join(" ")).join(" ")), action: () => openRuleModal("ref", r.id) });
+    });
+    allSpells.forEach(sp => {
+      const disp = fixName(sp.nombre);
+      globalIndex.push({
+        cat: "Hechizos", title: disp, origin: sp._origen,
+        sub: `${levelLabel(sp.nivel)} • ${sp.escuela} • ${(sp.clases || []).slice(0, 4).join(", ")}`,
+        search: norm(sp.nombre + " " + disp + " " + sp.escuela + " " + (sp.clases || []).join(" ")),
+        action: () => openSpellModal(sp.id)
+      });
+    });
+    allClasses.forEach((cl, idx) => {
+      globalIndex.push({
+        cat: "Clases", title: cl.nombre, origin: cl._origen,
+        sub: `Dado ${cl.dado_golpe} • ${cl.subclases.length} subclases`,
+        search: norm(cl.nombre + " " + cl.caracteristica_principal),
+        action: () => jumpToClass(idx, "resumen")
+      });
+      (cl.subclases || []).forEach(sb => {
+        const sDisp = fixName(sb.nombre);
+        globalIndex.push({
+          cat: "Subclases", title: sDisp, origin: sb._origen || cl._origen,
+          sub: `Subclase de ${cl.nombre}`,
+          search: norm(sb.nombre + " " + sDisp + " " + cl.nombre),
+          action: () => openSubclassModal(idx, sb.id)
+        });
+      });
+    });
+    (DATA.razas || []).forEach(rz => {
+      const disp = fixName(rz.nombre);
+      const subsTxt = (rz.subrazas || []).map(s => typeof s === "string" ? s : s.nombre).join(" ");
+      globalIndex.push({
+        cat: "Razas", title: disp,
+        sub: rz.categoria + (rz.velocidad ? " • " + rz.velocidad : ""),
+        search: norm(rz.nombre + " " + disp + " " + subsTxt + " " + rz.categoria),
+        action: () => openRaceModal(rz.id)
+      });
+    });
+    (DATA.dotes || []).forEach(dt => {
+      const disp = fixName(dt.nombre);
+      globalIndex.push({
+        cat: "Dotes", title: disp,
+        sub: `${dt.tipo}${dt.requisito ? " • Req: " + dt.requisito : ""}`,
+        search: norm(dt.nombre + " " + disp + " " + (dt.requisito || "")),
+        action: () => openFeatModal(dt.id)
+      });
+    });
+    (DATA.trasfondos || []).forEach(tr => {
+      const disp = fixName(tr.nombre);
+      globalIndex.push({
+        cat: "Trasfondos", title: disp,
+        sub: `${tr.categoria}${tr.habilidades ? " • " + tr.habilidades : ""}`,
+        search: norm(tr.nombre + " " + disp + " " + (tr.habilidades || "") + " " + (tr.rasgo || "")),
+        action: () => openBackgroundModal(tr.id)
+      });
+    });
+    allWeapons.forEach(w => {
+      globalIndex.push({
+        cat: "Equipo", title: w.nombre, origin: w._origen,
+        sub: `Arma (${w.categoria}) • ${w.dano} • ${w.coste}`,
+        search: norm(w.nombre + " " + w.categoria + " " + (w.propiedades || "")),
+        action: () => jumpToEquip("armas", w.nombre)
+      });
+    });
+    (eq.armaduras || []).forEach(a => {
+      globalIndex.push({
+        cat: "Equipo", title: a.nombre,
+        sub: `Armadura (${a.categoria}) • CA ${a.ca} • ${a.coste}`,
+        search: norm(a.nombre + " " + a.categoria),
+        action: () => jumpToEquip("armaduras", a.nombre)
+      });
+    });
+    (eq.objetos_aventurero || []).forEach(o => {
+      globalIndex.push({
+        cat: "Equipo", title: o.nombre,
+        sub: `${o.subcategoria || "Objeto"} • ${o.coste}`,
+        search: norm(o.nombre + " " + (o.subcategoria || "")),
+        action: () => jumpToEquip("objetos", o.nombre)
+      });
+    });
+    (eq.herramientas || []).forEach(h => {
+      globalIndex.push({
+        cat: "Equipo", title: h.nombre,
+        sub: `${h.categoria || "Herramienta"} • ${h.coste}`,
+        search: norm(h.nombre + " " + (h.categoria || "")),
+        action: () => jumpToEquip("herramientas", h.nombre)
+      });
+    });
+
+    updateCounts();
+  }
+
+  // =========================================================================
+  // RESALTADO MECÁNICO (boldMech) Y AUTO-ENLACES A HECHIZOS
+  // =========================================================================
+  const BOLD_RE = new RegExp([
+    "\\b(?:tiradas? de )?salvaci(?:ó|o)n(?:es)? de (?:Fuerza|Destreza|Constituci(?:ó|o)n|Inteligencia|Sabidur(?:í|i)a|Carisma|FUE|DES|CON|INT|SAB|CAR)\\b",
+    "\\b\\d*d\\d+(?:\\s*[+\\-]\\s*\\d+)?\\b",
+    "\\bCD\\s*\\d+\\b",
+    "\\b\\d+(?:[.,]\\d+)?\\s*(?:pies|pie|metros|metro|km|millas?)\\b",
+    "\\b\\d+\\s*(?:minutos?|horas?|rondas?|turnos?|d(?:í|i)as?|segundos?|veces|usos|puntos)\\b",
+    "\\b(?:una|dos|tres|cuatro|cinco) veces\\b|\\buna vez\\b",
+    "\\bdescansos? (?:corto|largo)s?(?: o (?:largo|corto))?\\b",
+    "\\b(?:acci(?:ó|o)n adicional|reacci(?:ó|o)n|acci(?:ó|o)n)\\b",
+    "\\b(?:ventaja|desventaja)\\b",
+    "(?<![\\w&#;])\\+\\d+\\b"
+  ].join("|"), "gi");
+
+  const LEAD_LABEL_RE = new RegExp("^([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ0-9\\s\\/()\\-]{1,38}[.:])(\\s)");
+
+  function boldMech(rawEsc) {
+    return String(rawEsc || "").replace(BOLD_RE, "<strong>$&</strong>");
+  }
+
+  function inlineFormat(txt, linkSpells) {
+    let s = esc(txt);
+    if (linkSpells && spellLinkRegex) {
+      s = s.replace(spellLinkRegex, match => {
+        const sp = spellMapByNorm.get(norm(match));
+        if (!sp) return match;
+        return `<span class="spell-link" onclick="openSpellModal(${sp.id}, true)">${match}</span>`;
+      });
+    }
+    s = s.split(/(<[^>]+>)/g).map((seg, i) => (i % 2 === 1 ? seg : boldMech(seg))).join("");
+    s = s.replace(LEAD_LABEL_RE, "<strong>$1</strong>$2");
+    return s;
+  }
+
+  function formatProse(text, linkSpells) {
+    if (!text) return "";
+    const blocks = String(text).split(/\n\n+/);
+    let html = "";
+    let inList = false;
+    blocks.forEach(b => {
+      const trimmed = b.trim();
+      if (!trimmed) return;
+      if (trimmed.startsWith("•") || trimmed.startsWith("- ")) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += "<li>" + inlineFormat(trimmed.replace(/^[•\-]\s*/, ""), linkSpells) + "</li>";
+      } else {
+        if (inList) { html += "</ul>"; inList = false; }
+        if (trimmed.length < 75 && !/[.!?]$/.test(trimmed) && /^(Rasgo|Subrazas|Rasgos|Elementos|Opciones|Variantes|Acciones|Reacciones|Tabla|Puntos de Golpe|Competencias|Equipo|Multiclase|Creación Rápida|Nivel\s+\d+)/i.test(trimmed)) {
+          html += '<div class="subhead">' + esc(trimmed) + '</div>';
+        } else {
+          html += "<p>" + inlineFormat(trimmed, linkSpells) + "</p>";
+        }
+      }
+    });
+    if (inList) html += "</ul>";
+    return '<div class="prose">' + html + '</div>';
+  }
+
+  function levelLabel(n) { return n === 0 ? "Truco" : "Nivel " + n; }
+
+  function compShort(c) {
+    if (!c) return "—";
+    if (typeof c === "string") return c || "—";
+    if (c.texto !== undefined) return c.texto || "—";
+    const arr = [];
+    if (c.verbal) arr.push("V");
+    if (c.somatico) arr.push("S");
+    if (c.material) arr.push("M");
+    return arr.join(", ") + (c.materiales_descripcion ? " (" + c.materiales_descripcion + ")" : "");
+  }
+
+  function updateCounts() {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set("cnt-hechizos", allSpells.length);
+    set("cnt-razas", (DATA.razas || []).length);
+    set("cnt-clases", allClasses.length);
+    set("cnt-trasfondos", (DATA.trasfondos || []).length);
+    set("cnt-dotes", (DATA.dotes || []).length);
+    set("cnt-favoritos", state.favs.length);
+  }
+
+  // =========================================================================
+  // MODAL CON HISTORIAL (← Volver)
+  // =========================================================================
+  function paintModal(p) {
+    currentModalPayload = p;
+    document.getElementById("modalTitle").textContent = p.title;
+    document.getElementById("modalSubtitle").textContent = p.subtitle || "";
+    document.getElementById("modalBody").innerHTML = p.bodyHtml;
+    document.getElementById("modalMeta").textContent = p.meta || "";
+    document.getElementById("modalBackBtn").style.display = modalStack.length ? "inline-block" : "none";
+    const fbtn = document.getElementById("modalFavBtn");
+    if (p.favType && p.favId !== undefined) {
+      fbtn.style.display = "inline-block";
+      const fav = isFav(p.favType, p.favId);
+      fbtn.innerHTML = fav ? "&#9733;" : "&#9734;";
+      fbtn.className = "fav-btn" + (fav ? " is-fav" : "");
+      fbtn.onclick = () => {
+        window.toggleFav(p.favType, p.favId);
+        const nowFav = isFav(p.favType, p.favId);
+        fbtn.innerHTML = nowFav ? "&#9733;" : "&#9734;";
+        fbtn.className = "fav-btn" + (nowFav ? " is-fav" : "");
+      };
+    } else {
+      fbtn.style.display = "none";
+    }
+    document.getElementById("modalBody").scrollTop = 0;
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+
+  window.openModal = function(title, subtitle, bodyHtml, meta, copyText, favType, favId, pushHistory) {
+    if (pushHistory && currentModalPayload && document.getElementById("modalBackdrop").classList.contains("open")) {
+      modalStack.push(currentModalPayload);
+    } else if (!pushHistory) {
+      modalStack = [];
+    }
+    paintModal({ title, subtitle, bodyHtml, meta, copyText: copyText || (title + "\n" + subtitle), favType, favId });
+  };
+  window.modalBack = function() {
+    if (!modalStack.length) return;
+    const prev = modalStack.pop();
+    paintModal(prev);
+  };
+  window.closeModal = function() {
+    modalStack = [];
+    currentModalPayload = null;
+    document.getElementById("modalBackdrop").classList.remove("open");
+  };
+
+  document.getElementById("modalCopyBtn").onclick = () => {
+    const txt = (currentModalPayload && currentModalPayload.copyText) || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast("Texto copiado al portapapeles"));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast("Texto copiado al portapapeles");
+    }
+  };
+
+  // =========================================================================
+  // MODALES ESPECÍFICOS
+  // =========================================================================
+  window.openSpellModal = function(id, pushHistory) {
+    const sp = allSpells.find(x => x.id === id);
+    if (!sp) return;
+    const disp = fixName(sp.nombre);
+    const sub = levelLabel(sp.nivel) + " • " + sp.escuela + (sp.subescuela ? " (" + sp.subescuela + ")" : "") + (sp.ritual ? " (Ritual)" : "");
+    let html = `
+      <div class="meta-grid">
+        <div class="meta-box"><div class="lbl">Tiempo de lanzamiento</div><div class="val">${boldMech(esc(sp.tiempo_lanzamiento))}</div></div>
+        <div class="meta-box"><div class="lbl">Alcance</div><div class="val">${boldMech(esc(sp.alcance))}</div></div>
+        <div class="meta-box"><div class="lbl">Duración</div><div class="val">${boldMech(esc(sp.duracion))}${sp.concentracion ? ' <span class="badge badge-gold">Conc.</span>' : ''}</div></div>
+        <div class="meta-box"><div class="lbl">Componentes</div><div class="val">${esc(compShort(sp.componentes))}</div></div>
+      </div>
+      <div class="badges" style="margin-bottom:12px;">
+        ${originBadge(sp._origen)}
+        ${(sp.clases || []).map(c => `<span class="badge badge-accent">${esc(c)}</span>`).join("")}
+        ${sp.subclase_exclusiva ? `<span class="badge badge-gold">Exclusivo: ${esc(sp.subclase_exclusiva)}</span>` : ""}
+      </div>
+      ${formatProse(sp.descripcion, false)}
+    `;
+    if (sp.en_niveles_superiores) {
+      html += `<div class="callout callout-accent"><strong>En niveles superiores:</strong> ${inlineFormat(sp.en_niveles_superiores, false)}</div>`;
+    }
+    if (sp.correcciones_aplicadas && sp.correcciones_aplicadas.length) {
+      html += `<div class="callout callout-ok"><strong>Correcciones oficiales aplicadas respecto al PDF:</strong><ul style="margin:6px 0 0 18px;">${sp.correcciones_aplicadas.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+    }
+    const copyTxt = `${disp}\n${sub}\nTiempo: ${sp.tiempo_lanzamiento} | Alcance: ${sp.alcance} | Componentes: ${compShort(sp.componentes)} | Duración: ${sp.duracion}\nClases: ${(sp.clases || []).join(", ")}\n\n${sp.descripcion}` + (sp.en_niveles_superiores ? `\n\nEn niveles superiores: ${sp.en_niveles_superiores}` : "");
+    openModal(disp, sub, html, `${sp.fuente || "Compendio"}${sp.pagina ? " • Pág. " + sp.pagina : ""}`, copyTxt, "hechizo", sp.id, !!pushHistory);
+  };
+
+  window.openRaceModal = function(id) {
+    const rz = (DATA.razas || []).find(x => x.id === id);
+    if (!rz) return;
+    const disp = fixName(rz.nombre);
+    let html = `
+      <div class="meta-grid">
+        <div class="meta-box"><div class="lbl">Aumento de características</div><div class="val">${esc(rz.aumento_caracteristicas || "Ver descripción")}</div></div>
+        <div class="meta-box"><div class="lbl">Tipo / Tamaño</div><div class="val">${esc(rz.tipo || "Humanoide")} • ${esc(rz.tamano || "Mediano")}</div></div>
+        <div class="meta-box"><div class="lbl">Velocidad</div><div class="val">${esc(rz.velocidad || "30 pies")}</div></div>
+      </div>
+    `;
+    if (rz.subrazas && rz.subrazas.length) {
+      html += `<div class="badges" style="margin-bottom:12px;">${rz.subrazas.map(s => {
+        const sn = typeof s === "string" ? s : s.nombre;
+        const extra = (typeof s === "object" && s.aumento_caracteristicas) ? " (" + s.aumento_caracteristicas + ")" : "";
+        return `<span class="badge">${esc(fixName(sn) + extra)}</span>`;
+      }).join("")}</div>`;
+    }
+    html += formatProse(rz.descripcion, true);
+    if (rz.correcciones_aplicadas && rz.correcciones_aplicadas.length) {
+      html += `<div class="callout callout-ok"><strong>Correcciones aplicadas respecto al PDF:</strong><ul style="margin:6px 0 0 18px;">${rz.correcciones_aplicadas.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+    }
+    openModal(disp, rz.categoria, html, `Manual para Casi Todo • Pág. ${rz.pagina}`, `${disp} (${rz.categoria})\n\n${rz.descripcion}`, "raza", rz.id);
+  };
+
+  window.openBackgroundModal = function(id) {
+    const tr = (DATA.trasfondos || []).find(x => x.id === id);
+    if (!tr) return;
+    const disp = fixName(tr.nombre);
+    let html = `
+      <div class="meta-grid">
+        ${tr.habilidades ? `<div class="meta-box"><div class="lbl">Habilidades</div><div class="val">${esc(tr.habilidades)}</div></div>` : ""}
+        ${tr.herramientas ? `<div class="meta-box"><div class="lbl">Herramientas</div><div class="val">${esc(tr.herramientas)}</div></div>` : ""}
+        ${tr.idiomas ? `<div class="meta-box"><div class="lbl">Idiomas</div><div class="val">${esc(tr.idiomas)}</div></div>` : ""}
+        ${tr.rasgo ? `<div class="meta-box"><div class="lbl">Rasgo</div><div class="val">${esc(fixName(tr.rasgo))}</div></div>` : ""}
+      </div>
+      ${tr.equipo ? `<div class="callout"><strong>Equipo inicial:</strong> ${esc(tr.equipo)}</div>` : ""}
+      ${formatProse(tr.descripcion, false)}
+    `;
+    openModal(disp, `Trasfondo ${tr.categoria} • ${tr.fuente}`, html, `Pág. ${tr.pagina}`, `${disp}\n\n${tr.descripcion}`, "trasfondo", tr.id);
+  };
+
+  window.openFeatModal = function(id) {
+    const dt = (DATA.dotes || []).find(x => x.id === id);
+    if (!dt) return;
+    const disp = fixName(dt.nombre);
+    let html = "";
+    if (dt.requisito) {
+      html += `<div class="callout callout-accent"><strong>Requisito:</strong> ${esc(dt.requisito)}</div>`;
+    }
+    html += formatProse(dt.descripcion, true);
+    openModal(disp, `Dote ${dt.tipo} • ${dt.fuente}`, html, `Pág. ${dt.pagina}`, `${disp}${dt.requisito ? "\nRequisito: " + dt.requisito : ""}\n\n${dt.descripcion}`, "dote", dt.id);
+  };
+
+  function renderSubclassBodyHTML(sb, className) {
+    let html = "";
+    if (sb.descripcion) html += formatProse(sb.descripcion, true);
+    if (sb.conjuros_subclase && Array.isArray(sb.conjuros_subclase.lista)) {
+      html += `<div class="callout callout-accent"><strong>Conjuros de Subclase:</strong><div class="table-wrap" style="margin-top:6px;"><table><thead><tr><th>Nv. Clase</th><th>Conjuros</th></tr></thead><tbody>` +
+        sb.conjuros_subclase.lista.map(row => `<tr><td><strong>${row.nivel_clase}</strong></td><td>${(row.hechizos || []).map(h => `<span class="spell-link" onclick="openSpellModal(${h.hechizo_id}, true)">${esc(fixName(h.nombre))}</span>${h.exclusivo_ro ? ' <span class="badge badge-ro">RO</span>' : ''}`).join(", ")}</td></tr>`).join("") +
+        `</tbody></table></div></div>`;
+    }
+    if (Array.isArray(sb.rasgos_por_nivel) && sb.rasgos_por_nivel.length) {
+      html += sb.rasgos_por_nivel.map(r => `
+        <div style="margin-top:12px;">
+          <div style="font-family:Georgia,serif;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:2px;margin-bottom:5px;">
+            Nivel ${r.nivel} — ${esc(fixName(r.nombre, className, r.nivel, sb.nombre))}
+          </div>
+          ${formatProse(r.descripcion, true)}
+        </div>
+      `).join("");
+    }
+    if (sb.catalogos) {
+      const cat = sb.catalogos;
+      if (cat.catalogo_a_competencias) {
+        html += `<h4 style="color:var(--accent);margin:14px 0 6px;">Catálogo A — Competencias</h4><div class="table-wrap"><table><thead><tr><th>Paquete</th><th>Competencias</th><th>Requisito</th></tr></thead><tbody>` +
+          cat.catalogo_a_competencias.map(x => `<tr><td><strong>${esc(x.paquete)}</strong></td><td>${esc(x.competencias)}</td><td>${esc(x.requisito || "—")}</td></tr>`).join("") + `</tbody></table></div>`;
+      }
+      [["catalogo_b_pasivos", "Catálogo B — Rasgos Pasivos"], ["catalogo_c_activos", "Catálogo C — Rasgos Activos"], ["catalogo_d_magicos", "Catálogo D — Rasgos Mágicos"]].forEach(([k, title]) => {
+        if (Array.isArray(cat[k]) && cat[k].length) {
+          html += `<h4 style="color:var(--accent);margin:14px 0 6px;">${title}</h4><div class="table-wrap"><table><thead><tr><th>Rasgo</th><th>Origen</th><th>Funcionamiento</th></tr></thead><tbody>` +
+            cat[k].map(x => `<tr><td><strong>${esc(x.rasgo)}</strong>${x.requisito ? `<div style="font-size:0.75rem;color:var(--text-muted);">Req: ${esc(x.requisito)}</div>` : ""}</td><td>${esc(x.origen)}</td><td>${inlineFormat(x.funcionamiento, true)}</td></tr>`).join("") + `</tbody></table></div>`;
+        }
+      });
+    }
+    if (Array.isArray(sb.tabla_espacios_conjuro) && sb.tabla_espacios_conjuro.length) {
+      html += `<h4 style="color:var(--accent);margin:14px 0 6px;">Tabla Unificada de Espacios (Super Novice)</h4><div class="table-wrap"><table><thead><tr><th>Nivel</th><th>Senda del Acero (Nv.1 / Nv.2)</th><th>Senda de la Magia (Nv.1 / Nv.2 / Nv.3 / Nv.4 / Nv.5)</th></tr></thead><tbody>` +
+        sb.tabla_espacios_conjuro.map(r => `<tr><td><strong>${r.nivel}</strong></td><td>${r.senda_acero.nv_1} / ${r.senda_acero.nv_2}</td><td>${r.senda_magia.nv_1} / ${r.senda_magia.nv_2} / ${r.senda_magia.nv_3} / ${r.senda_magia.nv_4} / ${r.senda_magia.nv_5}</td></tr>`).join("") + `</tbody></table></div>`;
+    }
+    return html;
+  }
+
+  window.openSubclassModal = function(classIdx, subId) {
+    const cl = allClasses[classIdx];
+    if (!cl) return;
+    const sb = (cl.subclases || []).find(x => String(x.id) === String(subId));
+    if (!sb) return;
+    const disp = fixName(sb.nombre);
+    const bodyHtml = renderSubclassBodyHTML(sb, cl.nombre);
+    const copyTxt = `${disp} (${cl.nombre})\n\n` + (sb.descripcion || "") + (Array.isArray(sb.rasgos_por_nivel) ? "\n\n" + sb.rasgos_por_nivel.map(r => `Nivel ${r.nivel} — ${r.nombre}\n${r.descripcion}`).join("\n\n") : "");
+    openModal(disp, `Subclase de ${cl.nombre}${sb._origen === "ro" ? " • Ragnarok Online" : sb._origen === "homebrew" ? " • Homebrew" : ""}`, bodyHtml, sb.fuente || (sb.pagina ? "Pág. " + sb.pagina : ""), copyTxt, "subclase", `${cl.id}_${sb.id}`);
+  };
+
+  window.openRuleModal = function(kind, id) {
+    if (kind === "cond") {
+      const c = TABLE_RULES.condiciones.find(x => x.id === id);
+      if (!c) return;
+      const html = `<div class="prose"><ul>${c.puntos.map(p => `<li>${inlineFormat(p, false)}</li>`).join("")}</ul></div>`;
+      openModal(c.nombre, "Condición • Reglas de Mesa D&D 5e", html, "Referencia rápida", c.nombre + "\n• " + c.puntos.join("\n• "), "regla", "cond_" + c.id);
+    } else if (kind === "act") {
+      const a = TABLE_RULES.acciones.find(x => x.id === id);
+      if (!a) return;
+      const html = `<div class="callout callout-accent"><strong>Coste:</strong> ${esc(a.tipo)}</div><div class="prose"><p>${inlineFormat(a.desc, false)}</p></div>`;
+      openModal(a.nombre, "Acción en Combate • Reglas de Mesa", html, "Referencia rápida", `${a.nombre} (${a.tipo})\n${a.desc}`, "regla", "act_" + a.id);
+    } else if (kind === "ref") {
+      const r = TABLE_RULES.referencias.find(x => x.id === id);
+      if (!r) return;
+      const html = `<div class="table-wrap"><table><tbody>${r.filas.map(([k, v]) => `<tr><td style="width:34%;"><strong>${esc(k)}</strong></td><td>${inlineFormat(v, false)}</td></tr>`).join("")}</tbody></table></div>`;
+      openModal(r.titulo, "Referencia Rápida en Mesa • D&D 5e", html, "Reglas básicas", r.titulo + "\n" + r.filas.map(f => f[0] + ": " + f[1]).join("\n"), "regla", "ref_" + r.id);
+    }
+  };
+
+  // =========================================================================
+  // BUSCADOR GLOBAL INSTANTÁNEO (Ctrl+K / /)
+  // =========================================================================
+  window.openPalette = function() {
+    document.getElementById("paletteBackdrop").classList.add("open");
+    const inp = document.getElementById("paletteInput");
+    inp.value = "";
+    paletteSel = 0;
+    renderPalette("");
+    setTimeout(() => inp.focus(), 20);
+  };
+  window.closePalette = function() {
+    document.getElementById("paletteBackdrop").classList.remove("open");
+  };
+  window.runPaletteItem = function(idx) {
+    const it = paletteItems[idx];
+    if (!it) return;
+    closePalette();
+    it.action();
+  };
+
+  function renderPalette(rawQ) {
+    const q = norm(rawQ).trim();
+    const box = document.getElementById("paletteResults");
+    const st = document.getElementById("paletteStatus");
+    if (!q) {
+      const quick = [
+        globalIndex.find(x => x.title === "Agotamiento (Niveles 1–6)"),
+        globalIndex.find(x => x.title === "Apresado (Restrained)"),
+        globalIndex.find(x => x.title === "Agarrar (Grapple)"),
+        globalIndex.find(x => x.title === "Concentración y Salvaciones de Muerte"),
+        globalIndex.find(x => x.title === "Cobertura"),
+        globalIndex.find(x => x.title === "Descansos, Caídas, Saltos y Asfixia")
+      ].filter(Boolean);
+      paletteItems = quick;
+      paletteSel = 0;
+      box.innerHTML = `<div class="palette-cat">Accesos rápidos frecuentes en mesa</div>` +
+        quick.map((it, idx) => `
+          <div class="palette-item ${idx === paletteSel ? 'sel' : ''}" onclick="runPaletteItem(${idx})">
+            <div class="p-main"><div class="p-title">${esc(it.title)}</div><div class="p-sub">${esc(it.sub)}</div></div>
+            <span class="badge">${esc(it.cat)}</span>
+          </div>
+        `).join("");
+      st.textContent = `${globalIndex.length} entradas indexadas`;
+      return;
+    }
+
+    const terms = q.split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (let i = 0; i < globalIndex.length; i++) {
+      const it = globalIndex[i];
+      if (!terms.every(t => it.search.includes(t))) continue;
+      const tNorm = norm(it.title);
+      const score = tNorm === q ? 100 : tNorm.startsWith(q) ? 80 : tNorm.includes(q) ? 50 : 20;
+      scored.push({ it, score });
+    }
+    scored.sort((a, b) => b.score - a.score || a.it.title.localeCompare(b.it.title));
+
+    const top = scored.slice(0, 40).map(x => x.it);
+    const catOrder = ["Reglas de Mesa", "Hechizos", "Clases", "Subclases", "Dotes", "Razas", "Trasfondos", "Equipo"];
+    const grouped = [];
+    paletteItems = [];
+    catOrder.forEach(cat => {
+      const list = top.filter(x => x.cat === cat);
+      if (list.length) {
+        grouped.push({ cat, items: list.map(it => { const idx = paletteItems.length; paletteItems.push(it); return { it, idx }; }) });
+      }
+    });
+    if (paletteSel >= paletteItems.length) paletteSel = 0;
+
+    if (!paletteItems.length) {
+      box.innerHTML = `<div style="padding:26px;text-align:center;color:var(--text-muted);">Sin coincidencias para "<strong>${esc(rawQ)}</strong>".</div>`;
+    } else {
+      box.innerHTML = grouped.map(g => `
+        <div class="palette-cat">${esc(g.cat)} (${g.items.length})</div>
+        ${g.items.map(({ it, idx }) => `
+          <div class="palette-item ${idx === paletteSel ? 'sel' : ''}" id="pal-${idx}" onclick="runPaletteItem(${idx})">
+            <div class="p-main">
+              <div class="p-title">${esc(it.title)} ${originBadge(it.origin)}</div>
+              <div class="p-sub">${esc(it.sub)}</div>
+            </div>
+            <span class="badge">${esc(it.cat)}</span>
+          </div>
+        `).join("")}
+      `).join("");
+    }
+    st.textContent = `${scored.length} resultado(s)${scored.length > 40 ? " (mostrando los 40 mejores)" : ""}`;
+  }
+
+  document.getElementById("paletteInput").addEventListener("input", e => {
+    paletteSel = 0;
+    renderPalette(e.target.value);
+  });
+
+  document.addEventListener("keydown", e => {
+    const palOpen = document.getElementById("paletteBackdrop").classList.contains("open");
+    const modOpen = document.getElementById("modalBackdrop").classList.contains("open");
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (palOpen) closePalette(); else openPalette();
+      return;
+    }
+    const activeTag = (document.activeElement && document.activeElement.tagName) || "";
+    if (e.key === "/" && !palOpen && !modOpen && activeTag !== "INPUT" && activeTag !== "TEXTAREA" && activeTag !== "SELECT") {
+      e.preventDefault();
+      openPalette();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (palOpen) closePalette();
+      else if (modOpen) closeModal();
+      return;
+    }
+    if (palOpen && paletteItems.length) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        paletteSel = (paletteSel + 1) % paletteItems.length;
+        updatePaletteSel();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        paletteSel = (paletteSel - 1 + paletteItems.length) % paletteItems.length;
+        updatePaletteSel();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        runPaletteItem(paletteSel);
+      }
+    }
+  });
+
+  function updatePaletteSel() {
+    document.querySelectorAll(".palette-item").forEach(el => {
+      const on = el.id === "pal-" + paletteSel;
+      el.classList.toggle("sel", on);
+      if (on) el.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  // Navegación rápida desde buscador global o botones
+  window.jumpToClassSpells = function(className) {
+    state.tab = "hechizos";
+    state.spSearch = ""; state.spLevel = ""; state.spSchool = ""; state.spSource = ""; state.spOrigin = "";
+    state.spConc = false; state.spRitual = false; state.spCorrected = false;
+    state.spClass = className; state.spLimit = 60;
+    syncTabsUI(); render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  window.jumpToClass = function(idx, subtab) {
+    state.tab = "clases";
+    state.clSelected = idx;
+    state.clSubtab = subtab || "resumen";
+    state.clSubSearch = "";
+    syncTabsUI(); render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  window.jumpToEquip = function(subtab, query) {
+    state.tab = "equipo";
+    state.eqSubtab = subtab;
+    state.eqSearch = query || "";
+    syncTabsUI(); render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // =========================================================================
+  // RENDERERS DE PESTAÑAS
+  // =========================================================================
+  function renderReglas() {
+    const q = norm(state.rlSearch);
+    const sec = state.rlSec;
+    const match = txt => !q || norm(txt).includes(q);
+
+    const conds = (sec === "todas" || sec === "condiciones")
+      ? TABLE_RULES.condiciones.filter(c => match(c.nombre + " " + c.puntos.join(" ")))
+      : [];
+    const acts = (sec === "todas" || sec === "acciones")
+      ? TABLE_RULES.acciones.filter(a => match(a.nombre + " " + a.tipo + " " + a.desc))
+      : [];
+    const refs = (sec === "todas" || sec === "referencias")
+      ? TABLE_RULES.referencias.filter(r => match(r.titulo + " " + r.filas.map(f => f.join(" ")).join(" ")))
+      : [];
+
+    return `
+      <div class="filters-bar">
+        <input class="search-input" id="rlSearch" placeholder="Filtrar reglas de mesa (ej. agotamiento, agarrar, cobertura, concentración, caída)..." value="${esc(state.rlSearch)}">
+        <select id="rlSec">
+          <option value="todas" ${sec==="todas"?"selected":""}>Todas las secciones</option>
+          <option value="condiciones" ${sec==="condiciones"?"selected":""}>Condiciones (15)</option>
+          <option value="acciones" ${sec==="acciones"?"selected":""}>Acciones en Combate (${TABLE_RULES.acciones.length})</option>
+          <option value="referencias" ${sec==="referencias"?"selected":""}>Cobertura, Visión, Descansos, CDs y Viaje</option>
+        </select>
+        <div class="results-meta">
+          <span>Pantalla rápida de referencia para DM y jugadores &bull; Pulsa <span class="kbd">Ctrl+K</span> o <span class="kbd">/</span> desde cualquier pestaña para buscar en todo el compendio</span>
+        </div>
+      </div>
+
+      ${conds.length ? `
+        <h2 style="color:var(--accent);margin:4px 0 10px;">Condiciones y Estados (${conds.length})</h2>
+        <div class="rules-grid" style="margin-bottom:20px;">
+          ${conds.map(c => {
+            const fav = isFav("regla", "cond_" + c.id);
+            return `
+              <div class="rule-card">
+                <h3>
+                  <span style="cursor:pointer;" onclick="openRuleModal('cond','${c.id}')">${esc(c.nombre)}</span>
+                  <button class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('regla','cond_${c.id}',event)" title="Favorito">${fav?'&#9733;':'&#9734;'}</button>
+                </h3>
+                <ul>${c.puntos.map(p => `<li>${inlineFormat(p, false)}</li>`).join("")}</ul>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : ""}
+
+      ${acts.length ? `
+        <h2 style="color:var(--accent);margin:4px 0 10px;">Acciones en Combate (${acts.length})</h2>
+        <div class="rules-grid" style="margin-bottom:20px;">
+          ${acts.map(a => {
+            const fav = isFav("regla", "act_" + a.id);
+            return `
+              <div class="rule-card">
+                <h3>
+                  <span style="cursor:pointer;" onclick="openRuleModal('act','${a.id}')">${esc(a.nombre)}</span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;">
+                    <span class="badge badge-accent">${esc(a.tipo)}</span>
+                    <button class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('regla','act_${a.id}',event)">${fav?'&#9733;':'&#9734;'}</button>
+                  </span>
+                </h3>
+                <p>${inlineFormat(a.desc, false)}</p>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : ""}
+
+      ${refs.length ? `
+        <h2 style="color:var(--accent);margin:4px 0 10px;">Tablas Rápidas de Mesa</h2>
+        <div class="rules-grid">
+          ${refs.map(r => {
+            const fav = isFav("regla", "ref_" + r.id);
+            return `
+              <div class="rule-card" style="grid-column: span 1;">
+                <h3>
+                  <span style="cursor:pointer;" onclick="openRuleModal('ref','${r.id}')">${esc(r.titulo)}</span>
+                  <button class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('regla','ref_${r.id}',event)">${fav?'&#9733;':'&#9734;'}</button>
+                </h3>
+                <div class="table-wrap" style="margin:6px 0 0;">
+                  <table><tbody>
+                    ${r.filas.map(([k, v]) => `<tr><td style="width:38%;"><strong>${esc(k)}</strong></td><td>${inlineFormat(v, false)}</td></tr>`).join("")}
+                  </tbody></table>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : ""}
+
+      ${(!conds.length && !acts.length && !refs.length) ? `<div class="empty-state">No se encontraron reglas con "${esc(state.rlSearch)}".</div>` : ""}
+    `;
+  }
+
+  function renderHechizos() {
+    const all = allSpells;
+    const classes = [...new Set(all.flatMap(s => s.clases || []))].sort();
+    const schools = [...new Set(all.map(s => s.escuela).filter(Boolean))].sort();
+    const sources = [...new Set(all.map(s => s.fuente).filter(Boolean))];
+    const correctedCount = all.filter(s => s.correcciones_aplicadas && s.correcciones_aplicadas.length).length;
+
+    const q = norm(state.spSearch);
+    const filtered = all.filter(sp => {
+      if (state.spOrigin && sp._origen !== state.spOrigin) return false;
+      if (state.spLevel !== "" && sp.nivel !== Number(state.spLevel)) return false;
+      if (state.spClass && !(sp.clases || []).includes(state.spClass)) return false;
+      if (state.spSchool && sp.escuela !== state.spSchool) return false;
+      if (state.spSource && sp.fuente !== state.spSource) return false;
+      if (state.spConc && !sp.concentracion) return false;
+      if (state.spRitual && !sp.ritual) return false;
+      if (state.spCorrected && !(sp.correcciones_aplicadas && sp.correcciones_aplicadas.length)) return false;
+      if (q) {
+        const hay = norm(sp.nombre + " " + fixName(sp.nombre) + " " + sp.descripcion + " " + (sp.en_niveles_superiores || ""));
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const shown = filtered.slice(0, state.spLimit);
+    return `
+      <div class="filters-bar">
+        <input class="search-input" id="spSearch" placeholder="Buscar hechizo por nombre o efecto (ej. fuego, curar, invisible)..." value="${esc(state.spSearch)}">
+        <select id="spLevel">
+          <option value="">Todos los niveles</option>
+          <option value="0" ${state.spLevel==="0"?"selected":""}>Truco (0)</option>
+          ${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${state.spLevel===String(n)?"selected":""}>Nivel ${n}</option>`).join("")}
+        </select>
+        <select id="spClass">
+          <option value="">Todas las clases</option>
+          ${classes.map(c => `<option value="${esc(c)}" ${state.spClass===c?"selected":""}>${esc(c)}</option>`).join("")}
+        </select>
+        <select id="spSchool">
+          <option value="">Todas las escuelas</option>
+          ${schools.map(c => `<option value="${esc(c)}" ${state.spSchool===c?"selected":""}>${esc(c)}</option>`).join("")}
+        </select>
+        ${hasRO ? `
+          <select id="spOrigin">
+            <option value="">Oficial + RO</option>
+            <option value="oficial" ${state.spOrigin==="oficial"?"selected":""}>Solo Oficiales</option>
+            <option value="ro" ${state.spOrigin==="ro"?"selected":""}>Solo Ragnarok Online</option>
+          </select>
+        ` : ""}
+        <select id="spSource">
+          <option value="">Todas las fuentes</option>
+          ${sources.map(c => `<option value="${esc(c)}" ${state.spSource===c?"selected":""}>${esc(c)}</option>`).join("")}
+        </select>
+        <label class="check-pill"><input type="checkbox" id="spConc" ${state.spConc?"checked":""}> Concentración</label>
+        <label class="check-pill"><input type="checkbox" id="spRitual" ${state.spRitual?"checked":""}> Ritual</label>
+        ${correctedCount ? `<label class="check-pill"><input type="checkbox" id="spCorrected" ${state.spCorrected?"checked":""}> Corregidos (${correctedCount})</label>` : ""}
+        <button class="btn btn-sm" id="spReset">Limpiar</button>
+        <div class="results-meta">
+          <span>Mostrando <strong>${shown.length}</strong> de <strong>${filtered.length}</strong> hechizos</span>
+          <span>Haz clic en cualquier tarjeta para ver el detalle completo</span>
+        </div>
+      </div>
+      ${filtered.length === 0 ? `<div class="empty-state">No se encontraron hechizos con esos filtros.</div>` : `
+        <div class="cards-grid">
+          ${shown.map(sp => {
+            const fav = isFav("hechizo", sp.id);
+            return `
+              <div class="card" onclick="openSpellModal(${sp.id})">
+                <div class="card-head">
+                  <h3 class="card-title">${esc(fixName(sp.nombre))}</h3>
+                  <button class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('hechizo', ${sp.id}, event)" title="Favorito">${fav?'&#9733;':'&#9734;'}</button>
+                </div>
+                <div class="card-sub">${levelLabel(sp.nivel)} &bull; ${esc(sp.escuela)}${sp.subescuela ? ' ('+esc(sp.subescuela)+')' : ''}</div>
+                <div class="badges">
+                  ${originBadge(sp._origen)}
+                  <span class="badge">${esc((sp.tiempo_lanzamiento || "").split(",")[0])}</span>
+                  <span class="badge">${esc(sp.alcance)}</span>
+                  ${sp.concentracion ? '<span class="badge badge-gold">Conc.</span>' : ''}
+                  ${sp.ritual ? '<span class="badge badge-accent">Ritual</span>' : ''}
+                  ${sp.correcciones_aplicadas && sp.correcciones_aplicadas.length ? '<span class="badge badge-ok">Corregido</span>' : ''}
+                </div>
+                <div class="card-snippet">${esc(sp.descripcion)}</div>
+                <div style="font-size:0.76rem;color:var(--text-muted);margin-top:auto;">${esc((sp.clases || []).join(", "))}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        ${filtered.length > shown.length ? `<div style="text-align:center;margin-top:18px;"><button class="btn btn-primary" id="spMore">Cargar más (${filtered.length - shown.length} restantes)</button></div>` : ""}
+      `}
+    `;
+  }
+
+  function renderRazas() {
+    const all = DATA.razas || [];
+    const cats = [...new Set(all.map(r => r.categoria))];
+    const q = norm(state.rzSearch);
+    const filtered = all.filter(r => {
+      if (state.rzCat && r.categoria !== state.rzCat) return false;
+      const subsTxt = (r.subrazas || []).map(s => typeof s === "string" ? s : s.nombre).join(" ");
+      if (q && !norm(r.nombre + " " + fixName(r.nombre) + " " + subsTxt + " " + r.descripcion).includes(q)) return false;
+      return true;
+    });
+    return `
+      <div class="filters-bar">
+        <input class="search-input" id="rzSearch" placeholder="Buscar raza, subraza o rasgo (ej. visión en la oscuridad, vuelo, elfo)..." value="${esc(state.rzSearch)}">
+        <select id="rzCat">
+          <option value="">Todas las categorías</option>
+          ${cats.map(c => `<option value="${esc(c)}" ${state.rzCat===c?"selected":""}>${esc(c)}</option>`).join("")}
+        </select>
+        <div class="results-meta"><span>Mostrando <strong>${filtered.length}</strong> de ${all.length} razas y linajes</span></div>
+      </div>
+      ${filtered.length === 0 ? `<div class="empty-state">No se encontraron razas.</div>` : `
+        <div class="cards-grid">
+          ${filtered.map(r => {
+            const fav = isFav("raza", r.id);
+            return `
+              <div class="card" onclick="openRaceModal(${r.id})">
+                <div class="card-head">
+                  <h3 class="card-title">${esc(fixName(r.nombre))}</h3>
+                  <button class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('raza', ${r.id}, event)">${fav?'&#9733;':'&#9734;'}</button>
+                </div>
+                <div class="card-sub">${esc(r.categoria)}</div>
+                <div class="badges">
+                  ${r.velocidad ? `<span class="badge">${esc(r.velocidad.slice(0,32))}</span>` : ''}
+                  ${r.subrazas && r.subrazas.length ? `<span class="badge badge-accent">${r.subrazas.length} subrazas/variantes</span>` : ''}
+                  ${r.correcciones_aplicadas && r.correcciones_aplicadas.length ? `<span class="badge badge-ok">Corregido</span>` : ''}
+                </div>
+                <div class="card-snippet">${esc(r.aumento_caracteristicas || r.descripcion)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `}
+    `;
+  }
+
+  function renderClases() {
+    const all = allClasses;
+    const c = all[state.clSelected] || all[0];
+    if (!c) return `<div class="empty-state">No hay clases cargadas.</div>`;
+    const subtabs = [
+      { id: "resumen", label: "Resumen y Competencias" },
+      { id: "tabla", label: "Tabla de Niveles" },
+      { id: "rasgos", label: "Rasgos Base" },
+      { id: "subclases", label: `Subclases (${(c.subclases || []).length})` }
+    ];
+    if (c.opciones_tasha || c.info_xanathar) subtabs.push({ id: "opcionales", label: "Tasha / Xanathar" });
+    if (c.extras && c.extras.length) subtabs.push({ id: "extras", label: c.extras[0].titulo.split(" ")[0] + " (" + c.extras.length + ")" });
+    if (!subtabs.some(st => st.id === state.clSubtab)) state.clSubtab = "resumen";
+
+    let body = "";
+    if (state.clSubtab === "resumen") {
+      body = `
+        <div class="meta-grid">
+          <div class="meta-box"><div class="lbl">Dado de Golpe</div><div class="val">${esc(c.dado_golpe)}</div></div>
+          <div class="meta-box"><div class="lbl">Característica principal</div><div class="val">${esc(c.caracteristica_principal)}</div></div>
+          <div class="meta-box"><div class="lbl">Tiradas de salvación</div><div class="val">${esc((c.tiradas_salvacion || []).join(", "))}</div></div>
+          <div class="meta-box"><div class="lbl">Lanzamiento de conjuros</div><div class="val">${esc(c.lanzamiento_conjuros || "No")}</div></div>
+        </div>
+        <div class="callout">
+          <strong>Armaduras:</strong> ${esc((c.competencias && c.competencias.armaduras) || "Ver texto")}<br>
+          <strong>Armas:</strong> ${esc((c.competencias && c.competencias.armas) || "Ver texto")}<br>
+          <strong>Herramientas:</strong> ${esc((c.competencias && c.competencias.herramientas) || "Ninguna")}<br>
+          <strong>Habilidades:</strong> ${esc((c.competencias && c.competencias.habilidades) || "Ver texto")}
+        </div>
+        ${formatProse(c.descripcion, true)}
+      `;
+    } else if (state.clSubtab === "tabla") {
+      const progHtml = (c.tabla_progresion && c.tabla_progresion.length)
+        ? `<div class="table-wrap"><table><thead><tr><th>Nivel</th><th>Bono Comp.</th><th>Rasgos</th></tr></thead><tbody>${c.tabla_progresion.map(r => {
+            const rasgosFixed = String(r.rasgos || "—").split(/,\s*(?![^()]*\))/).map(x => fixName(x.trim(), c.nombre, r.nivel)).join(", ");
+            return `<tr><td><strong>${r.nivel}</strong></td><td>+${r.bono_competencia}</td><td>${esc(rasgosFixed)}</td></tr>`;
+          }).join("")}</tbody></table></div>`
+        : "";
+      body = progHtml + (c.tabla_y_creacion ? `<h3 style="color:var(--accent);margin-top:16px;">Notas y creación del manual</h3><div class="pre-table">${esc(c.tabla_y_creacion)}</div>` : "");
+    } else if (state.clSubtab === "rasgos") {
+      body = formatProse(c.rasgos_base, true);
+    } else if (state.clSubtab === "subclases") {
+      const sq = norm(state.clSubSearch);
+      const ofilter = state.clOriginFilter;
+      const subs = (c.subclases || []).filter(s => {
+        if (ofilter && (s._origen || c._origen) !== ofilter) return false;
+        const extraTxt = Array.isArray(s.rasgos_por_nivel) ? s.rasgos_por_nivel.map(r => r.nombre + " " + r.descripcion).join(" ") : "";
+        return !sq || norm(s.nombre + " " + fixName(s.nombre) + " " + (s.descripcion || "") + " " + extraTxt).includes(sq);
+      });
+      const hasRoHere = (c.subclases || []).some(s => s._origen === "ro");
+      body = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <input class="search-input" id="clSubSearch" placeholder="Filtrar subclases de ${esc(c.nombre)}..." value="${esc(state.clSubSearch)}">
+          ${hasRoHere ? `
+            <select id="clOriginFilter">
+              <option value="">Todas (Oficiales + RO)</option>
+              <option value="oficial" ${ofilter==="oficial"?"selected":""}>Solo Oficiales</option>
+              <option value="ro" ${ofilter==="ro"?"selected":""}>Solo Ragnarok Online</option>
+            </select>
+          ` : ""}
+        </div>
+        ${subs.length === 0 ? `<div class="empty-state">Sin subclases para ese filtro.</div>` : subs.map(s => {
+          const fav = isFav("subclase", `${c.id}_${s.id}`);
+          return `
+            <div class="accordion ${subs.length === 1 ? 'open' : ''}">
+              <button class="accordion-btn" onclick="this.parentElement.classList.toggle('open')">
+                <span>${esc(fixName(s.nombre))} ${originBadge(s._origen)}</span>
+                <span style="display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-muted);">
+                  <span class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('subclase','${c.id}_${s.id}',event)" title="Guardar subclase en Favoritos">${fav?'&#9733;':'&#9734;'}</span>
+                  ${s.pagina ? "Pág. " + s.pagina : (s.fuente || "")} &#9662;
+                </span>
+              </button>
+              <div class="accordion-body">${renderSubclassBodyHTML(s, c.nombre)}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    } else if (state.clSubtab === "opcionales") {
+      body = `
+        ${c.opciones_tasha ? `<h3 style="color:var(--accent);margin-top:0;">Opciones de Tasha</h3>${formatProse(c.opciones_tasha, true)}` : ""}
+        ${c.info_xanathar ? `<h3 style="color:var(--accent);margin-top:18px;">Información y Tablas de Xanathar</h3>${formatProse(c.info_xanathar, true)}` : ""}
+      `;
+    } else if (state.clSubtab === "extras") {
+      body = c.extras.map(ex => `
+        <div class="accordion open">
+          <button class="accordion-btn" onclick="this.parentElement.classList.toggle('open')">
+            <span>${esc(ex.titulo)}</span>
+            <span style="font-size:0.8rem;color:var(--text-muted);">${ex.pagina ? "Pág. " + ex.pagina : ""} &#9662;</span>
+          </button>
+          <div class="accordion-body">${formatProse(ex.contenido, true)}</div>
+        </div>
+      `).join("");
+    }
+
+    const ofGroup = all.map((cl, idx) => ({ cl, idx })).filter(x => x.cl._origen === "oficial");
+    const hbGroup = all.map((cl, idx) => ({ cl, idx })).filter(x => x.cl._origen === "homebrew");
+    const roGroup = all.map((cl, idx) => ({ cl, idx })).filter(x => x.cl._origen === "ro");
+
+    const renderGroup = (title, items) => items.length ? `
+      <div class="sidebar-group-lbl">${title}</div>
+      ${items.map(({ cl, idx }) => `
+        <button class="class-item ${idx === state.clSelected ? 'active' : ''}" onclick="selectClass(${idx})">
+          <span>${esc(cl.nombre)}</span>
+          <span class="badge">${esc(cl.dado_golpe)}</span>
+        </button>
+      `).join("")}
+    ` : "";
+
+    return `
+      <div class="class-layout">
+        <aside class="class-sidebar">
+          ${renderGroup("Clases Oficiales", ofGroup)}
+          ${renderGroup("Clases Homebrew", hbGroup)}
+          ${renderGroup("Ragnarok Online", roGroup)}
+        </aside>
+        <section class="detail-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2 style="margin:0;color:var(--accent);">${esc(c.nombre)} ${originBadge(c._origen)}</h2>
+              <small style="color:var(--text-muted);">${esc(c.fuente || "Manual para Casi Todo")}${c.pagina ? " • Pág. " + c.pagina : ""} &bull; ${(c.subclases || []).length} subclases</small>
+            </div>
+            <div style="display:flex;gap:8px;">
+              ${c.tiene_lista_hechizos ? `<button class="btn btn-primary btn-sm" onclick="jumpToClassSpells('${esc(c.nombre)}')">Ver Hechizos de ${esc(c.nombre)}</button>` : ""}
+            </div>
+          </div>
+          <div class="subtabs">
+            ${subtabs.map(st => `<button class="subtab-btn ${state.clSubtab===st.id?'active':''}" onclick="selectClassSubtab('${st.id}')">${esc(st.label)}</button>`).join("")}
+          </div>
+          <div>${body}</div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderTrasfondos() {
+    const all = DATA.trasfondos || [];
+    const q = norm(state.trSearch);
+    const filtered = all.filter(t => {
+      if (state.trCat && t.categoria !== state.trCat) return false;
+      if (q && !norm(t.nombre + " " + fixName(t.nombre) + " " + (t.habilidades || "") + " " + (t.rasgo || "") + " " + t.descripcion).includes(q)) return false;
+      return true;
+    });
+    return `
+      <div class="filters-bar">
+        <input class="search-input" id="trSearch" placeholder="Buscar trasfondo o habilidad (ej. Sigilo, Noble, Perspicacia)..." value="${esc(state.trSearch)}">
+        <select id="trCat">
+          <option value="">Todos los trasfondos</option>
+          <option value="Básico" ${state.trCat==="Básico"?"selected":""}>Básicos (Manual del Jugador)</option>
+          <option value="Extra" ${state.trCat==="Extra"?"selected":""}>Extras (Costa de la Espada)</option>
+        </select>
+        <div class="results-meta"><span>Mostrando <strong>${filtered.length}</strong> de ${all.length} trasfondos</span></div>
+      </div>
+      <div class="cards-grid">
+        ${filtered.map(t => {
+          const fav = isFav("trasfondo", t.id);
+          return `
+            <div class="card" onclick="openBackgroundModal(${t.id})">
+              <div class="card-head">
+                <h3 class="card-title">${esc(fixName(t.nombre))}</h3>
+                <button class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('trasfondo', ${t.id}, event)">${fav?'&#9733;':'&#9734;'}</button>
+              </div>
+              <div class="card-sub">${esc(t.categoria)} &bull; ${esc(t.fuente)}</div>
+              <div class="badges">
+                ${t.habilidades ? `<span class="badge badge-accent">${esc(t.habilidades)}</span>` : ""}
+                ${t.rasgo ? `<span class="badge">${esc(fixName(t.rasgo))}</span>` : ""}
+              </div>
+              <div class="card-snippet">${esc(t.descripcion)}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function renderDotes() {
+    const all = DATA.dotes || [];
+    const tipos = [...new Set(all.map(d => d.tipo))];
+    const fuentes = [...new Set(all.map(d => d.fuente))];
+    const q = norm(state.dtSearch);
+    const filtered = all.filter(d => {
+      if (state.dtTipo && d.tipo !== state.dtTipo) return false;
+      if (state.dtFuente && d.fuente !== state.dtFuente) return false;
+      if (q && !norm(d.nombre + " " + fixName(d.nombre) + " " + (d.requisito || "") + " " + d.descripcion).includes(q)) return false;
+      return true;
+    });
+    return `
+      <div class="filters-bar">
+        <input class="search-input" id="dtSearch" placeholder="Buscar dote, requisito o beneficio..." value="${esc(state.dtSearch)}">
+        <select id="dtTipo">
+          <option value="">Todos los tipos</option>
+          ${tipos.map(t => `<option value="${esc(t)}" ${state.dtTipo===t?"selected":""}>${esc(t)}</option>`).join("")}
+        </select>
+        <select id="dtFuente">
+          <option value="">Todas las fuentes</option>
+          ${fuentes.map(f => `<option value="${esc(f)}" ${state.dtFuente===f?"selected":""}>${esc(f)}</option>`).join("")}
+        </select>
+        <div class="results-meta"><span>Mostrando <strong>${filtered.length}</strong> de ${all.length} dotes</span></div>
+      </div>
+      <div class="cards-grid">
+        ${filtered.map(d => {
+          const fav = isFav("dote", d.id);
+          return `
+            <div class="card" onclick="openFeatModal(${d.id})">
+              <div class="card-head">
+                <h3 class="card-title">${esc(fixName(d.nombre))}</h3>
+                <button class="fav-btn ${fav?'is-fav':''}" onclick="toggleFav('dote', ${d.id}, event)">${fav?'&#9733;':'&#9734;'}</button>
+              </div>
+              <div class="card-sub">${esc(d.tipo)} &bull; ${esc(d.fuente)}</div>
+              <div class="badges">
+                ${d.requisito ? `<span class="badge badge-gold">Req: ${esc(d.requisito)}</span>` : `<span class="badge">Sin requisito</span>`}
+              </div>
+              <div class="card-snippet">${esc(d.descripcion)}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function renderEquipo() {
+    const eq = DATA.equipo || {};
+    const q = norm(state.eqSearch);
+    const tabs = [
+      { id: "armas", label: "Armas (" + allWeapons.length + ")" },
+      { id: "armaduras", label: "Armaduras (" + (eq.armaduras || []).length + ")" },
+      { id: "objetos", label: "Objetos (" + (eq.objetos_aventurero || []).length + ")" },
+      { id: "herramientas", label: "Herramientas (" + (eq.herramientas || []).length + ")" },
+      { id: "monturas", label: "Monturas y Vehículos" },
+      { id: "kits", label: "Kits de Inicio (" + (eq.kits_inicio || []).length + ")" },
+      { id: "reglas", label: "Reglas y Propiedades" }
+    ];
+
+    function filterRows(arr, fields) {
+      if (!q) return arr || [];
+      return (arr || []).filter(r => fields.some(f => norm(r[f]).includes(q)));
+    }
+
+    let content = "";
+    if (state.eqSubtab === "armas") {
+      const rows = filterRows(allWeapons, ["nombre", "categoria", "dano", "propiedades"]);
+      content = `<div class="table-wrap"><table><thead><tr><th>Arma</th><th>Categoría</th><th>Coste</th><th>Daño</th><th>Peso</th><th>Propiedades</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><strong>${esc(r.nombre)}</strong> ${originBadge(r._origen)}</td><td>${esc(r.categoria)}</td><td>${esc(r.coste)}</td><td>${boldMech(esc(r.dano))}</td><td>${esc(r.peso)}</td><td>${boldMech(esc(r.propiedades))}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    } else if (state.eqSubtab === "armaduras") {
+      const rows = filterRows(eq.armaduras, ["nombre", "categoria", "ca", "sigilo"]);
+      content = `<div class="table-wrap"><table><thead><tr><th>Armadura</th><th>Categoría</th><th>Coste</th><th>Clase de Armadura (CA)</th><th>Fuerza</th><th>Sigilo</th><th>Peso</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><strong>${esc(r.nombre)}</strong></td><td>${esc(r.categoria)}</td><td>${esc(r.coste)}</td><td>${esc(r.ca)}</td><td>${esc(r.fuerza)}</td><td>${esc(r.sigilo)}</td><td>${esc(r.peso)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <h3 style="color:var(--accent);margin-top:18px;">Ponerse y quitarse la armadura</h3>
+      <div class="table-wrap"><table><thead><tr><th>Categoría</th><th>Ponérsela</th><th>Quitársela</th></tr></thead><tbody>
+        ${(eq.tiempos_armadura || []).map(t => `<tr><td><strong>${esc(t.categoria)}</strong></td><td>${esc(t.ponersela)}</td><td>${esc(t.quitarsela)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    } else if (state.eqSubtab === "objetos") {
+      const rows = filterRows(eq.objetos_aventurero, ["nombre", "subcategoria", "coste"]);
+      content = `<div class="table-wrap"><table><thead><tr><th>Objeto</th><th>Tipo</th><th>Coste</th><th>Peso</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><strong>${esc(fixName(r.nombre))}</strong></td><td>${esc(r.subcategoria)}</td><td>${esc(r.coste)}</td><td>${esc(r.peso)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    } else if (state.eqSubtab === "herramientas") {
+      const rows = filterRows(eq.herramientas, ["nombre", "categoria", "coste"]);
+      content = `<div class="table-wrap"><table><thead><tr><th>Herramienta / Kit / Instrumento</th><th>Categoría</th><th>Coste</th><th>Peso</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><strong>${esc(r.nombre)}</strong></td><td>${esc(r.categoria)}</td><td>${esc(r.coste)}</td><td>${esc(r.peso)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    } else if (state.eqSubtab === "monturas") {
+      const mRows = filterRows(eq.monturas, ["nombre", "coste"]);
+      const aRows = filterRows(eq.aparejos_vehiculos, ["nombre", "coste"]);
+      const bRows = filterRows(eq.vehiculos_agua, ["nombre", "coste"]);
+      content = `
+        <h3 style="color:var(--accent);margin-top:0;">Monturas y Otros Animales</h3>
+        <div class="table-wrap"><table><thead><tr><th>Animal</th><th>Coste</th><th>Velocidad</th><th>Capacidad de carga</th></tr></thead><tbody>
+          ${mRows.map(r => `<tr><td><strong>${esc(r.nombre)}</strong></td><td>${esc(r.coste)}</td><td>${esc(r.velocidad)}</td><td>${esc(r.capacidad)}</td></tr>`).join("")}
+        </tbody></table></div>
+        <h3 style="color:var(--accent);margin-top:18px;">Aparejos y Vehículos de Tracción</h3>
+        <div class="table-wrap"><table><thead><tr><th>Objeto</th><th>Coste</th><th>Peso</th></tr></thead><tbody>
+          ${aRows.map(r => `<tr><td><strong>${esc(r.nombre)}</strong></td><td>${esc(r.coste)}</td><td>${esc(r.peso)}</td></tr>`).join("")}
+        </tbody></table></div>
+        <h3 style="color:var(--accent);margin-top:18px;">Vehículos de Agua</h3>
+        <div class="table-wrap"><table><thead><tr><th>Embarcación</th><th>Coste</th><th>Velocidad</th></tr></thead><tbody>
+          ${bRows.map(r => `<tr><td><strong>${esc(r.nombre)}</strong></td><td>${esc(r.coste)}</td><td>${esc(r.velocidad)}</td></tr>`).join("")}
+        </tbody></table></div>`;
+    } else if (state.eqSubtab === "kits") {
+      const rows = filterRows(eq.kits_inicio, ["nombre", "contenido"]);
+      content = `<div class="cards-grid">${rows.map(k => `
+        <div class="card" style="cursor:default;">
+          <div class="card-head"><h3 class="card-title">${esc(fixName(k.nombre))}</h3><span class="badge badge-gold">${esc(k.coste)}</span></div>
+          <p style="margin:0;font-size:0.88rem;">${esc(k.contenido)}</p>
+        </div>`).join("")}</div>`;
+    } else if (state.eqSubtab === "reglas") {
+      const rg = eq.reglas || {};
+      const secs = [
+        ["Acuñación y Armaduras", rg.acunacion_y_armaduras],
+        ["Propiedades de las Armas", rg.propiedades_armas],
+        ["Descripción de Objetos de Aventurero", rg.descripcion_objetos],
+        ["Descripción de Herramientas y Kits", rg.descripcion_herramientas],
+        ["Reglas de Monturas y Vehículos", rg.reglas_monturas]
+      ];
+      content = secs.map(([title, txt], i) => `
+        <div class="accordion ${i===0?'open':''}">
+          <button class="accordion-btn" onclick="this.parentElement.classList.toggle('open')"><span>${esc(title)}</span><span>&#9662;</span></button>
+          <div class="accordion-body">${formatProse(txt, false)}</div>
+        </div>
+      `).join("");
+    }
+
+    return `
+      <div class="detail-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h2 style="margin:0;color:var(--accent);">Equipo de Aventurero</h2>
+          <input class="search-input" style="max-width:340px;" id="eqSearch" placeholder="Filtrar tabla de equipo..." value="${esc(state.eqSearch)}">
+        </div>
+        <div class="subtabs">
+          ${tabs.map(t => `<button class="subtab-btn ${state.eqSubtab===t.id?'active':''}" onclick="selectEqSubtab('${t.id}')">${esc(t.label)}</button>`).join("")}
+        </div>
+        ${content}
+      </div>
+    `;
+  }
+
+  function renderMulticlase() {
+    const mc = DATA.multiclase || {};
+    const L = state.mcLevels;
+    const totalCaster =
+      (L["Bardo"] || 0) + (L["Clérigo"] || 0) + (L["Druida"] || 0) + (L["Hechicero"] || 0) + (L["Mago"] || 0) +
+      Math.ceil((L["Artificiero"] || 0) / 2) +
+      Math.floor((L["Explorador"] || 0) / 2) + Math.floor((L["Paladín"] || 0) / 2) +
+      Math.floor((L["Guerrero (Caballero Arcano)"] || 0) / 3) + Math.floor((L["Pícaro (Bribón Arcano)"] || 0) / 3);
+    const clamped = Math.min(20, totalCaster);
+    const slotRow = clamped > 0 ? (mc.espacios_conjuro || [])[clamped - 1] : null;
+
+    const wl = L["Brujo"] || 0;
+    const pactSlots = wl === 0 ? 0 : wl === 1 ? 1 : wl <= 10 ? 2 : wl <= 16 ? 3 : 4;
+    const pactLvl = wl === 0 ? 0 : Math.min(5, Math.ceil(wl / 2));
+
+    return `
+      <div class="detail-panel" style="margin-bottom:16px;">
+        <h2 style="margin-top:0;color:var(--accent);">Calculadora de Espacios de Conjuro Multiclase</h2>
+        <p style="margin-top:0;color:var(--text-muted);font-size:0.89rem;">Indica tus niveles en cada clase lanzadora para calcular automáticamente tu nivel combinado de lanzador y tus espacios disponibles.</p>
+        <div class="calc-grid">
+          ${Object.keys(L).map(k => `
+            <div class="calc-row">
+              <label style="font-size:0.83rem;font-weight:600;">${esc(k)}</label>
+              <input type="number" min="0" max="20" value="${L[k]}" onchange="setMcLevel('${esc(k)}', this.value)">
+            </div>
+          `).join("")}
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-sm" onclick="resetMc()">Reiniciar niveles</button>
+          <span class="badge badge-accent" style="font-size:0.86rem;padding:5px 10px;">Nivel de Lanzador Combinado: ${clamped}</span>
+          ${wl > 0 ? `<span class="badge badge-gold" style="font-size:0.86rem;padding:5px 10px;">Magia de Pacto (Brujo): ${pactSlots} espacio(s) de Nivel ${pactLvl} (descanso corto)</span>` : ""}
+        </div>
+        ${slotRow ? `
+          <div class="table-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>Nivel de Hechizo</th>${[1,2,3,4,5,6,7,8,9].map(n => `<th>Niv. ${n}</th>`).join("")}</tr></thead>
+              <tbody><tr><td><strong>Tus espacios</strong></td>${slotRow.slice(1).map(v => `<td><strong>${v || "—"}</strong></td>`).join("")}</tr></tbody>
+            </table>
+          </div>
+        ` : `<div class="callout" style="margin-top:12px;">Ingresa al menos 1 nivel en una clase lanzadora para ver tus espacios combinados.</div>`}
+      </div>
+
+      <div class="detail-panel">
+        <h2 style="margin-top:0;color:var(--accent);">Reglas y Tablas de Multiclase</h2>
+        <div class="cards-grid" style="margin-bottom:18px;">
+          ${(mc.reglas || []).map(r => `
+            <div class="card" style="cursor:default;">
+              <h3 class="card-title">${esc(r.titulo)}</h3>
+              <p style="margin:0;font-size:0.87rem;">${inlineFormat(r.contenido, false)}</p>
+            </div>
+          `).join("")}
+        </div>
+        <h3 style="color:var(--accent);">Requisitos y Competencias Adquiridas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Clase</th><th>Característica mínima</th><th>Competencias adquiridas al hacer multiclase</th></tr></thead>
+            <tbody>
+              ${(mc.requisitos || []).map((r, i) => `
+                <tr>
+                  <td><strong>${esc(r.clase)}</strong></td>
+                  <td>${esc(r.requisito)}</td>
+                  <td>${esc((mc.competencias[i] || {}).competencias || "—")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <h3 style="color:var(--accent);margin-top:18px;">Tabla de Espacios de Conjuro Multiclase</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nivel</th>${[1,2,3,4,5,6,7,8,9].map(n => `<th>Niv. ${n}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${(mc.espacios_conjuro || []).map(row => `<tr><td><strong>${row[0]}</strong></td>${row.slice(1).map(v => `<td>${v || "—"}</td>`).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderFavoritos() {
+    if (!state.favs.length) {
+      return `<div class="empty-state"><h3>Aún no tienes favoritos guardados</h3><p>Pulsa la estrella (&#9734;) en cualquier regla de mesa, hechizo, subclase, raza, trasfondo o dote para armar tu pantalla rápida de partida. Se guarda automáticamente en este navegador.</p></div>`;
+    }
+    const items = [];
+    state.favs.forEach(k => {
+      const idxColon = k.indexOf(":");
+      const type = k.slice(0, idxColon);
+      const rawId = k.slice(idxColon + 1);
+      if (type === "hechizo") {
+        const id = Number(rawId);
+        const x = allSpells.find(s => s.id === id);
+        if (x) items.push({ type, rawId, title: fixName(x.nombre), sub: `${levelLabel(x.nivel)} • ${x.escuela}`, snippet: x.descripcion, onclick: `openSpellModal(${id})` });
+      } else if (type === "raza") {
+        const id = Number(rawId);
+        const x = (DATA.razas || []).find(s => s.id === id);
+        if (x) items.push({ type, rawId, title: fixName(x.nombre), sub: `Raza • ${x.categoria}`, snippet: x.aumento_caracteristicas || x.descripcion, onclick: `openRaceModal(${id})` });
+      } else if (type === "trasfondo") {
+        const id = Number(rawId);
+        const x = (DATA.trasfondos || []).find(s => s.id === id);
+        if (x) items.push({ type, rawId, title: fixName(x.nombre), sub: `Trasfondo • ${x.categoria}`, snippet: x.rasgo || x.descripcion, onclick: `openBackgroundModal(${id})` });
+      } else if (type === "dote") {
+        const id = Number(rawId);
+        const x = (DATA.dotes || []).find(s => s.id === id);
+        if (x) items.push({ type, rawId, title: fixName(x.nombre), sub: `Dote ${x.tipo}`, snippet: x.descripcion, onclick: `openFeatModal(${id})` });
+      } else if (type === "subclase") {
+        const [cid, sid] = rawId.split("_");
+        const cIdx = allClasses.findIndex(c => String(c.id) === cid);
+        if (cIdx >= 0) {
+          const sb = (allClasses[cIdx].subclases || []).find(s => String(s.id) === sid);
+          if (sb) items.push({ type, rawId, title: fixName(sb.nombre), sub: `Subclase de ${allClasses[cIdx].nombre}`, snippet: sb.descripcion || "", onclick: `openSubclassModal(${cIdx}, '${esc(sid)}')` });
+        }
+      } else if (type === "regla") {
+        const u = rawId.indexOf("_");
+        const rKind = rawId.slice(0, u), rId = rawId.slice(u + 1);
+        if (rKind === "cond") {
+          const x = TABLE_RULES.condiciones.find(c => c.id === rId);
+          if (x) items.push({ type, rawId, title: x.nombre, sub: "Regla • Condición", snippet: x.puntos.join(" "), onclick: `openRuleModal('cond','${esc(rId)}')` });
+        } else if (rKind === "act") {
+          const x = TABLE_RULES.acciones.find(a => a.id === rId);
+          if (x) items.push({ type, rawId, title: x.nombre, sub: `Regla • ${x.tipo}`, snippet: x.desc, onclick: `openRuleModal('act','${esc(rId)}')` });
+        } else if (rKind === "ref") {
+          const x = TABLE_RULES.referencias.find(r => r.id === rId);
+          if (x) items.push({ type, rawId, title: x.titulo, sub: "Regla • Referencia rápida", snippet: x.filas.map(f => f[0]).join(" • "), onclick: `openRuleModal('ref','${esc(rId)}')` });
+        }
+      }
+    });
+    return `
+      <div class="filters-bar" style="justify-content:space-between;">
+        <span><strong>${items.length}</strong> elementos guardados en tu lista rápida</span>
+        <button class="btn btn-sm" onclick="if(confirm('¿Vaciar todos tus favoritos?')){ clearFavs(); }">Vaciar favoritos</button>
+      </div>
+      <div class="cards-grid">
+        ${items.map(it => `
+          <div class="card" onclick="${it.onclick}">
+            <div class="card-head">
+              <h3 class="card-title">${esc(it.title)}</h3>
+              <button class="fav-btn is-fav" onclick="toggleFav('${it.type}', '${esc(it.rawId)}', event)">&#9733;</button>
+            </div>
+            <div class="card-sub">${esc(it.sub)}</div>
+            <div class="card-snippet">${esc(it.snippet)}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // Global handlers
+  window.selectClass = function(idx) { state.clSelected = idx; state.clSubSearch = ""; state.clOriginFilter = ""; render(); };
+  window.selectClassSubtab = function(st) { state.clSubtab = st; render(); };
+  window.selectEqSubtab = function(st) { state.eqSubtab = st; render(); };
+  window.setMcLevel = function(k, v) { state.mcLevels[k] = Math.max(0, Math.min(20, parseInt(v, 10) || 0)); render(); };
+  window.resetMc = function() { Object.keys(state.mcLevels).forEach(k => state.mcLevels[k] = 0); render(); };
+  window.clearFavs = function() { state.favs = []; saveFavs(); render(); };
+
+  function syncTabsUI() {
+    document.querySelectorAll("#mainTabs .tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === state.tab);
+    });
+  }
+
+  function bindCurrentTabEvents() {
+    const bindInput = (id, key, resetLimit) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        const pos = el.selectionStart;
+        state[key] = el.value;
+        if (resetLimit) state.spLimit = 60;
+        render();
+        const again = document.getElementById(id);
+        if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch {} }
+      });
+    };
+    const bindSelect = (id, key, resetLimit) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", () => {
+        state[key] = el.value;
+        if (resetLimit) state.spLimit = 60;
+        render();
+      });
+    };
+    const bindCheck = (id, key) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", () => {
+        state[key] = el.checked;
+        state.spLimit = 60;
+        render();
+      });
+    };
+
+    if (state.tab === "reglas") {
+      bindInput("rlSearch", "rlSearch");
+      bindSelect("rlSec", "rlSec");
+    } else if (state.tab === "hechizos") {
+      bindInput("spSearch", "spSearch", true);
+      bindSelect("spLevel", "spLevel", true);
+      bindSelect("spClass", "spClass", true);
+      bindSelect("spSchool", "spSchool", true);
+      bindSelect("spOrigin", "spOrigin", true);
+      bindSelect("spSource", "spSource", true);
+      bindCheck("spConc", "spConc");
+      bindCheck("spRitual", "spRitual");
+      bindCheck("spCorrected", "spCorrected");
+      const rst = document.getElementById("spReset");
+      if (rst) rst.onclick = () => {
+        state.spSearch = ""; state.spLevel = ""; state.spClass = ""; state.spSchool = ""; state.spOrigin = ""; state.spSource = "";
+        state.spConc = false; state.spRitual = false; state.spCorrected = false; state.spLimit = 60;
+        render();
+      };
+      const more = document.getElementById("spMore");
+      if (more) more.onclick = () => { state.spLimit += 80; render(); };
+    } else if (state.tab === "razas") {
+      bindInput("rzSearch", "rzSearch");
+      bindSelect("rzCat", "rzCat");
+    } else if (state.tab === "clases") {
+      bindInput("clSubSearch", "clSubSearch");
+      bindSelect("clOriginFilter", "clOriginFilter");
+    } else if (state.tab === "trasfondos") {
+      bindInput("trSearch", "trSearch");
+      bindSelect("trCat", "trCat");
+    } else if (state.tab === "dotes") {
+      bindInput("dtSearch", "dtSearch");
+      bindSelect("dtTipo", "dtTipo");
+      bindSelect("dtFuente", "dtFuente");
+    } else if (state.tab === "equipo") {
+      bindInput("eqSearch", "eqSearch");
+    }
+  }
+
+  function render() {
+    const app = document.getElementById("app");
+    if (!DATA.hechizos && !DATA.razas && state.tab !== "reglas") {
+      app.innerHTML = `<div class="empty-state"><h3>No se cargaron los archivos de datos</h3><p>Mantén la carpeta <code>datos/</code> junto a <code>Compendio_DnD5e.html</code>. La pestaña <strong>Reglas de Mesa</strong> sigue funcionando de forma independiente.</p></div>`;
+      return;
+    }
+    if (state.tab === "reglas") app.innerHTML = renderReglas();
+    else if (state.tab === "hechizos") app.innerHTML = renderHechizos();
+    else if (state.tab === "razas") app.innerHTML = renderRazas();
+    else if (state.tab === "clases") app.innerHTML = renderClases();
+    else if (state.tab === "trasfondos") app.innerHTML = renderTrasfondos();
+    else if (state.tab === "dotes") app.innerHTML = renderDotes();
+    else if (state.tab === "equipo") app.innerHTML = renderEquipo();
+    else if (state.tab === "multiclase") app.innerHTML = renderMulticlase();
+    else if (state.tab === "favoritos") app.innerHTML = renderFavoritos();
+    bindCurrentTabEvents();
+  }
+
+  document.querySelectorAll("#mainTabs .tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.tab = btn.dataset.tab;
+      syncTabsUI();
+      render();
+    });
+  });
+
+  buildIndexes();
+  render();
+
+  // Respaldos silenciosos si el usuario aún usa "datos/hombrew/" o "Datos_RO_Completo/"
+  const fallbacks = [];
+  if (!hasHB) {
+    fallbacks.push("datos/hombrew/clases_homebrew.js", "datos/hombrew/equipo_homebrew.js", "datos/hombrew/hechizos_hoja_espiritual.js");
+  }
+  if (!hasRO) {
+    fallbacks.push("Datos_RO_Completo/clases_ro.js", "Datos_RO_Completo/subclases_ro.js", "Datos_RO_Completo/hechizos_ro.js", "Datos_RO_Completo/equipo_ro.js");
+  }
+  if (fallbacks.length) {
+    let pending = fallbacks.length, loadedAny = false;
+    const done = ok => {
+      if (ok) loadedAny = true;
+      if (--pending === 0 && loadedAny) {
+        buildIndexes();
+        render();
+      }
+    };
+    fallbacks.forEach(src => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = () => done(true);
+      s.onerror = () => done(false);
+      document.body.appendChild(s);
+    });
+  }
+})();
+</script>
+</body>
+</html>

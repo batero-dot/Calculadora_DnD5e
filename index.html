@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creador de Personajes y Compendio — D&amp;D 5e</title>
+<link rel="stylesheet" href="app/estilos.css">
+<style>
+  .hub-wrap { max-width: 980px; margin: 28px auto; padding: 0 18px 40px; }
+  .hub-hero {
+    background: var(--bg-surface, #faf6ee);
+    border: 1px solid var(--border, #cfc2ad);
+    border-top: 4px solid var(--accent, #7d1f1b);
+    border-radius: 10px;
+    padding: 24px 26px;
+    box-shadow: var(--shadow, 0 2px 10px rgba(34,28,23,.08));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .hub-hero h1 { margin: 0 0 6px; font-size: 1.75rem; color: var(--accent, #7d1f1b); }
+  .hub-hero p { margin: 0; color: var(--ink-muted, #615548); max-width: 660px; }
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+    background: var(--bg-card, #fffdf9);
+    border: 1px solid var(--border, #cfc2ad);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow, 0 2px 10px rgba(34,28,23,.08));
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .hub-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent, #7d1f1b);
+    box-shadow: 0 6px 18px rgba(34,28,23,.13);
+  }
+  .hub-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--accent-soft, #f6e4e2);
+    color: var(--accent, #7d1f1b);
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+  .hub-badge.gold { background: var(--gold-soft, #f7edd4); color: var(--gold, #8c621b); }
+  .hub-badge.ok { background: var(--ok-soft, #e2f1e6); color: var(--ok, #1f5c30); }
+  .hub-card h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--ink, #221c17); }
+  .hub-card p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-muted, #615548); line-height: 1.45; }
+  .hub-go { font-size: 12.5px; font-weight: 700; color: var(--accent, #7d1f1b); }
+  .hub-note {
+    margin-top: 20px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    background: var(--bg-subtle, #ebe2d2);
+    border: 1px solid var(--border, #cfc2ad);
+    font-size: 12.5px;
+    color: var(--ink-muted, #615548);
+  }
+</style>
+</head>
+<body>
+  <main class="hub-wrap">
+    <section class="hub-hero">
+      <div>
+        <h1 class="serif">Herramientas de Mesa — D&amp;D 5e</h1>
+        <p>Elige la versión del creador de personajes o abre el compendio de consulta rápida. Tus fichas se guardan automáticamente en tu propio navegador y puedes exportarlas en formato <code>.json</code> o imprimirlas en tamaño Carta.</p>
+      </div>
+      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">Modo Oscuro</button>
+    </section>
+
+    <section class="hub-grid">
+      <a class="hub-card" href="Creador_Oficial.html">
+        <div>
+          <span class="hub-badge">Principal</span>
+          <h2 class="serif">Creador Oficial D&amp;D 5e</h2>
+          <p>Clases, subclases, 73 razas, trasfondos, dotes, grimorio con control de espacios y hoja imprimible en tamaño Carta.</p>
+        </div>
+        <span class="hub-go">Abrir creador &rarr;</span>
+      </a>
+
+      <a class="hub-card" href="Creador_Homebrew.html">
+        <div>
+          <span class="hub-badge gold">Homebrew</span>
+          <h2 class="serif">Creador Homebrew</h2>
+          <p>Clases personalizadas de mesa (Samurái, Defensor, El Luchador, Hoja Espiritual y Vexilario) con sus subclases y equipo.</p>
+        </div>
+        <span class="hub-go">Abrir Homebrew &rarr;</span>
+      </a>
+
+      <a class="hub-card" href="Creador_RO.html">
+        <div>
+          <span class="hub-badge gold">Ragnarok Online</span>
+          <h2 class="serif">Creador Ragnarok Online</h2>
+          <p>Subclases inspiradas en Ragnarok Online, hechizos y armas especiales, más la clase Novice / Super Novice.</p>
+        </div>
+        <span class="hub-go">Abrir módulo RO &rarr;</span>
+      </a>
+
+      <a class="hub-card" href="Compendio_DnD5e.html">
+        <div>
+          <span class="hub-badge ok">Consulta rápida</span>
+          <h2 class="serif">Compendio de Mesa</h2>
+          <p>Buscador instantáneo (Ctrl+K), reglas rápidas de combate y condiciones, hechizos, razas, dotes, clases y equipo.</p>
+        </div>
+        <span class="hub-go">Abrir compendio &rarr;</span>
+      </a>
+    </section>
+
+    <div class="hub-note">
+      <strong>Nota para jugadores:</strong> cada persona guarda sus personajes de forma privada en su propio dispositivo. Para respaldar una ficha o enviársela al DM, usa el botón <strong>Guardar .json</strong> en la barra superior.
+    </div>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "Modo Pergamino" : "Modo Oscuro";
+      try { localStorage.setItem("dnd5e_ed_theme", next); } catch {}
+    }
+    try {
+      if (localStorage.getItem("dnd5e_ed_theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("themeBtn").textContent = "Modo Pergamino";
+      }
+    } catch {}
+  </script>
+</body>
+</html>

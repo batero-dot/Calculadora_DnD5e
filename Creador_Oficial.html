@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creador de Personajes — D&amp;D 5e (Oficial)</title>
+<link rel="stylesheet" href="app/estilos.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-bar">
+    <div class="char-summary">
+      <div class="lvl-crest" title="Nivel Total de Personaje">
+        <small>NIVEL</small>
+        <span id="hdrLv">1</span>
+      </div>
+      <div style="min-width:0;flex:1;">
+        <input class="name-field" id="hdrName" placeholder="Nombre del personaje" value="Nuevo Aventurero">
+        <div class="subtitle-line" id="hdrSub">Guerrero 1 &bull; Humano</div>
+      </div>
+    </div>
+
+    <div class="kpi-strip" id="hdrKpis"></div>
+
+    <div class="header-actions">
+      <button class="btn btn-sm" onclick="exportChar()">Guardar .json</button>
+      <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">Cargar .json</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importChar(event)">
+      <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">Modo Oscuro</button>
+      <button class="btn btn-sm btn-danger" onclick="resetChar()">Reiniciar</button>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" id="mainNav">
+    <button class="tab-btn active" data-tab="atributos">1. Atributos y Raza</button>
+    <button class="tab-btn" data-tab="clases">2. Clases y Multiclase <span class="tab-pill" id="pillClases">1</span></button>
+    <button class="tab-btn" data-tab="habilidades">3. Trasfondo y Habilidades <span class="tab-pill" id="pillSkills">0/0</span></button>
+    <button class="tab-btn" data-tab="dotes">4. Mejoras y Dotes <span class="tab-pill" id="pillAsi">0</span></button>
+    <button class="tab-btn" data-tab="equipo">5. Equipo y Combate</button>
+    <button class="tab-btn" data-tab="grimorio" id="tabBtnGrimorio">6. Grimorio <span class="tab-pill" id="pillSpells">Sin magia</span></button>
+    <button class="tab-btn" data-tab="bio">7. Historia y Rol</button>
+    <button class="tab-btn tab-sheet" data-tab="hoja">Hoja D&amp;D 5e / Imprimir</button>
+  </nav>
+</header>
+
+<main class="container" id="app">
+  <div class="panel">
+    <div class="panel-head"><h2>Cargando datos del compendio...</h2></div>
+    <div class="panel-body">Coloca este archivo en la raíz de tu carpeta junto a las subcarpetas <code>app/</code> y <code>datos/</code> y ábrelo con doble clic.</div>
+  </div>
+</main>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="panel modal-card">
+    <div class="panel-head">
+      <h2 id="modalTitle">Detalle</h2>
+      <button class="btn btn-sm" onclick="closeModal()">Cerrar &#10005;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>window.DND_MODE = "oficial";</script>
+<script src="datos/hechizos.js"></script>
+<script src="datos/razas.js"></script>
+<script src="datos/clases.js"></script>
+<script src="datos/trasfondos.js"></script>
+<script src="datos/dotes.js"></script>
+<script src="datos/equipo.js"></script>
+<script src="datos/multiclase.js"></script>
+<script src="datos/ajustes.js"></script>
+<script src="app/nucleo.js"></script>
+</body>
+</html>
