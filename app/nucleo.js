@@ -1,4 +1,4 @@
-/* nucleo.js — Motor unificado del Creador de Personajes D&D 5e (v1.4.2)
+/* nucleo.js — Motor unificado del Creador de Personajes D&D 5e (v1.4.3)
    Soporta window.DND_MODE = 'oficial' | 'homebrew' | 'ro'
    Guárdalo dentro de la carpeta app/ junto a app/estilos.css (no requiere editar los HTML).
 */
@@ -42,6 +42,21 @@
       .auto-spells-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px;}
       .auto-spell-card{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;background:var(--bg-card);border:1px solid var(--border);border-radius:5px;font-size:12px;}
       .auto-hidden-bar{margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--ink-muted);}
+      .race-results-box{border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-card);max-height:185px;overflow-y:auto;margin-bottom:9px;box-shadow:var(--shadow);}
+      .race-result-item{width:100%;text-align:left;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--ink);padding:6px 10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;}
+      .race-result-item:last-child{border-bottom:none;}
+      .race-result-item:hover{background:var(--accent-soft);}
+      .race-result-item.active{background:var(--ok-soft);font-weight:700;}
+      .prose-rich{font-size:13px;line-height:1.58;color:var(--ink);}
+      .prose-rich p{margin:0 0 9px;}
+      .prose-rich ul{margin:4px 0 10px 20px;padding:0;}
+      .prose-rich li{margin-bottom:4px;line-height:1.5;}
+      .prose-subhead{font-family:Georgia,serif;font-weight:700;font-size:0.97rem;color:var(--accent);margin:13px 0 6px;padding-bottom:2px;border-bottom:1px dashed var(--border);}
+      .prose-feat-card{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+      .prose-feat-card:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+      .prose-feat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 7px;padding-bottom:3px;border-bottom:1.5px solid var(--accent);}
+      .prose-feat-title{font-family:Georgia,serif;font-size:1.03rem;font-weight:700;color:var(--accent);}
+      .prose-feat-lvl{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;}
       @media (min-width: 769px) {
         .nav-tabs{overflow-x:visible !important;flex-wrap:wrap;align-items:center;gap:2px;padding:0 10px;}
         .nav-tabs .tab-btn{padding:8px 9px;font-size:12.2px;gap:4px;}
@@ -2609,13 +2624,29 @@
   function renderAtributosTab(comp) {
     const races = DATA.razas || [];
     const cats = [...new Set(races.map(r => r.categoria))];
-    const rq = norm(UI.raceSearch);
-    const filteredRaces = races.filter(r => {
+    const rq = norm(UI.raceSearch).trim();
+    const matchedRaces = races.filter(r => {
       if (UI.raceCatFilter && r.categoria !== UI.raceCatFilter) return false;
-      if (rq && !norm(r.nombre + " " + r.categoria + " " + (r.subrazas || []).map(s => s.nombre).join(" ")).includes(rq)) return false;
-      return true;
+      if (!rq) return true;
+      const hay = norm(r.nombre + " " + fixName(r.nombre) + " " + r.categoria + " " + (r.subrazas || []).map(s => s.nombre + " " + fixName(s.nombre)).join(" "));
+      return hay.includes(rq);
     });
-    if (comp.race && !filteredRaces.some(r => r.id === comp.race.id)) filteredRaces.unshift(comp.race);
+    const raceCurrentOut = !!(comp.race && !matchedRaces.some(r => r.id === comp.race.id));
+
+    // Resultados clicables inmediatos cuando el usuario escribe en el buscador de razas
+    const raceSearchHits = [];
+    if (rq) {
+      matchedRaces.forEach(rz => {
+        const rzNameMatch = norm(rz.nombre + " " + fixName(rz.nombre) + " " + rz.categoria).includes(rq);
+        const subHits = (rz.subrazas || []).map((s, idx) => ({ s, idx })).filter(({ s }) => norm(s.nombre + " " + fixName(s.nombre)).includes(rq));
+        if (rzNameMatch) {
+          raceSearchHits.push({ raceId: rz.id, subIdx: 0, title: fixName(rz.nombre), subLabel: (rz.subrazas && rz.subrazas.length) ? `${rz.subrazas.length} subrazas` : "", cat: rz.categoria, isCurrent: rz.id === char.razaId });
+        }
+        subHits.forEach(({ s, idx }) => {
+          raceSearchHits.push({ raceId: rz.id, subIdx: idx, title: `${fixName(rz.nombre)} — ${fixName(s.nombre)}`, subLabel: s.aumento_caracteristicas || "", cat: rz.categoria, isCurrent: rz.id === char.razaId && Number(char.subrazaIdx) === idx });
+        });
+      });
+    }
 
     const r = comp.race, sr = comp.subrace;
     const isPb = char.statMethod === "pointbuy";
@@ -2767,19 +2798,32 @@
             <button class="btn btn-sm" onclick="openRaceDetail()">Leer ficha completa</button>
           </div>
           <div class="panel-body">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-              <input type="text" id="raceSearch" style="flex:1;min-width:140px;" placeholder="Buscar raza o subraza..." value="${esc(UI.raceSearch)}">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
+              <input type="text" id="raceSearch" style="flex:1;min-width:150px;" placeholder="Buscar raza o subraza (Enter para elegir)..." value="${esc(UI.raceSearch)}">
+              ${rq ? `<button class="btn btn-sm" onclick="clearRaceSearch()" title="Limpiar búsqueda">&#10005;</button>` : ""}
               <select onchange="UI_set('raceCatFilter', this.value)">
-                <option value="">Todas las categorías (73)</option>
+                <option value="">Todas las categorías (${races.length})</option>
                 ${cats.map(c => `<option value="${esc(c)}" ${UI.raceCatFilter===c?"selected":""}>${esc(c)}</option>`).join("")}
               </select>
             </div>
 
+            ${rq ? `
+              <div class="race-results-box" data-scroll-key="race-results">
+                ${raceSearchHits.length === 0
+                  ? `<div style="padding:10px 12px;font-size:12px;color:var(--ink-muted);">Sin razas ni subrazas que coincidan con <strong>"${esc(UI.raceSearch)}"</strong>.</div>`
+                  : raceSearchHits.slice(0, 40).map((hit, idx) => `
+                    <button type="button" class="race-result-item ${hit.isCurrent ? "active" : ""}" data-race-hit="${idx}" data-race-id="${hit.raceId}" data-sub-idx="${hit.subIdx}" onclick="pickRaceResult(${hit.raceId}, ${hit.subIdx})">
+                      <span><strong>${esc(hit.title)}</strong>${hit.subLabel ? ` <small style="color:var(--ink-muted);">(${esc(hit.subLabel)})</small>` : ""}</span>
+                      <span class="tag" style="font-size:10px;flex-shrink:0;">${esc(hit.cat)}</span>
+                    </button>`).join("")}
+              </div>` : ""}
+
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
               <div>
-                <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Raza:</label>
+                <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Raza${(rq || UI.raceCatFilter) ? ` (${matchedRaces.length} de ${races.length})` : ""}:</label>
                 <select style="width:100%;" onchange="selectRace(this.value)">
-                  ${filteredRaces.map(rz => `<option value="${rz.id}" ${rz.id===char.razaId?"selected":""}>${esc(fixName(rz.nombre))} [${esc(rz.categoria)}]</option>`).join("")}
+                  ${matchedRaces.map(rz => `<option value="${rz.id}" ${rz.id===char.razaId?"selected":""}>${esc(fixName(rz.nombre))} [${esc(rz.categoria)}]</option>`).join("")}
+                  ${raceCurrentOut ? `<optgroup label="Selección actual (fuera del filtro)"><option value="${comp.race.id}" selected>${esc(fixName(comp.race.nombre))} [${esc(comp.race.categoria)}]</option></optgroup>` : ""}
                 </select>
               </div>
               <div>
@@ -5827,8 +5871,144 @@
     const cut = clean.length > maxLen ? clean.slice(0, maxLen) + "..." : clean;
     return cut.split("\n").map(p => `<p style="margin:0 0 6px;">${esc(p)}</p>`).join("");
   }
+  function inlineRich(str, isBullet) {
+    let s = esc(str);
+    // Negritas / cursivas estilo Markdown (**texto** / *texto*) si aparecen en Homebrew o RO
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[\s(])\*([^*\s][^*]*?[^*\s]|[^*\s])\*(?=[\s.,;:!?)]|$)/g, "$1<em>$2</em>");
+    // Etiqueta inicial tipo "Nombre: descripción" o en viñetas "Nombre. descripción"
+    if (!/^<strong>/.test(s)) {
+      const mCol = s.match(/^([A-ZÁÉÍÓÚÑ0-9][^:<]{1,50}:)(\s+[\s\S]*)$/);
+      if (mCol && mCol[1].split(" ").length <= 7) {
+        s = `<strong>${mCol[1]}</strong>${mCol[2]}`;
+      } else if (isBullet) {
+        const mDot = s.match(/^([A-ZÁÉÍÓÚÑ][^.<:]{1,42}\.)(\s+[\s\S]*)$/);
+        if (mDot && mDot[1].split(" ").length <= 6) {
+          s = `<strong>${mDot[1]}</strong>${mDot[2]}`;
+        }
+      }
+    }
+    // Resaltado mecánico (dados, CD, salvaciones, acciones, descansos, pies) sin romper etiquetas HTML
+    s = s.split(/(<[^>]+>)/g).map((seg, i) => (i % 2 === 1 ? seg : boldMech(seg))).join("");
+    return s;
+  }
+
+  function isSubheadLine(line) {
+    if (!line || line.length > 80) return false;
+    if (/^#{1,4}\s+/.test(line)) return true;
+    if (/^(Rasgo de Nivel\s+\d+|Nivel\s+\d+\s*(?:—|:|-)|Subrazas?|Rasgos?|Elementos?|Opciones|Variantes?\s+de|Lista Base de Conjuros|Tabla\s+de|Acciones|Reacciones|Puntos de Golpe|Competencias|Equipo|Multiclase|Creación Rápida|Conjuros de )/i.test(line) && !/[.!?]$/.test(line)) return true;
+    return false;
+  }
+
   function formatFullProse(txt) {
-    return (txt || "").split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join("");
+    if (!txt) return "";
+    const normalized = String(txt).replace(/\r\n?/g, "\n").trim();
+    if (!normalized) return "";
+    const blocks = normalized.split(/\n{2,}/);
+    let html = "";
+    let inList = false;
+    const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
+
+    blocks.forEach(block => {
+      // Expandir líneas y separar viñetas " • " que a veces vienen en la misma línea
+      const rawLines = [];
+      block.split("\n").forEach(ln => {
+        const t = ln.trim();
+        if (!t) return;
+        if (t.includes(" • ")) {
+          t.split(/\s+(?=•\s*)/).forEach(part => { if (part.trim()) rawLines.push(part.trim()); });
+        } else {
+          rawLines.push(t);
+        }
+      });
+
+      let pBuf = [];
+      const flushP = () => {
+        if (!pBuf.length) return;
+        html += `<p>${pBuf.map(l => inlineRich(l, false)).join("<br>")}</p>`;
+        pBuf = [];
+      };
+
+      rawLines.forEach(line => {
+        const mBullet = line.match(/^(?:[•▪–]|[-*]\s+)\s*([\s\S]+)$/);
+        if (mBullet) {
+          flushP();
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${inlineRich(mBullet[1].trim(), true)}</li>`;
+        } else if (isSubheadLine(line)) {
+          flushP();
+          closeList();
+          const cleanH = line.replace(/^#{1,4}\s+/, "");
+          html += `<div class="prose-subhead">${esc(cleanH)}</div>`;
+        } else {
+          closeList();
+          pBuf.push(line);
+        }
+      });
+      flushP();
+    });
+    closeList();
+    return `<div class="prose-rich">${html}</div>`;
+  }
+
+  function formatClassFeaturesModal(text, clName, subName) {
+    if (!text) return "";
+    const raw = String(text).replace(/\r\n?/g, "\n");
+    const cutIdx = raw.indexOf("Lista Base de Conjuros");
+    const mainTxt = cutIdx >= 0 ? raw.slice(0, cutIdx) : raw;
+    const tailTxt = cutIdx >= 0 ? raw.slice(cutIdx) : "";
+
+    // 1. Formato Homebrew / Novice ("Nivel X: Título" o "Nivel X — Título")
+    const hbRe = /^Nivel\s+(\d+)\s*(?:—|:)\s*([^\n]+)$/gm;
+    const hm = []; let hx;
+    while ((hx = hbRe.exec(mainTxt))) {
+      const rest = hx[2].trim();
+      let title = rest, inlineBody = "";
+      const colonIdx = rest.indexOf(": ");
+      if (colonIdx > 0 && colonIdx < 80) { title = rest.slice(0, colonIdx).trim(); inlineBody = rest.slice(colonIdx + 2).trim(); }
+      else title = rest.replace(/:$/, "").trim();
+      hm.push({ t: title, l: +hx[1], a: hx.index, b: hbRe.lastIndex, inlineBody });
+    }
+    if (hm.length) {
+      let out = "";
+      const intro = mainTxt.slice(0, hm[0].a).trim();
+      if (intro) out += formatFullProse(intro);
+      hm.forEach((h, i) => {
+        const chunk = mainTxt.slice(h.b, i + 1 < hm.length ? hm[i + 1].a : mainTxt.length).trim();
+        const body = [h.inlineBody, chunk].filter(Boolean).join("\n\n").trim();
+        const disp = fixName(h.t, clName, h.l, subName || null);
+        out += `<div class="prose-feat-card"><div class="prose-feat-head"><span class="prose-feat-title">${esc(disp)}</span><span class="prose-feat-lvl">Nivel ${h.l}</span></div>${formatFullProse(body)}</div>`;
+      });
+      if (tailTxt.trim()) out += `<hr>${formatFullProse(tailTxt)}`;
+      return out;
+    }
+
+    // 2. Formato oficial ("Título\n\nRasgo de Nivel X...\n")
+    const re = /([^\n]{2,220})\n\nRasgo de Nivel (\d+)[^\n]*\n/g;
+    const m = []; let x;
+    while ((x = re.exec(mainTxt))) {
+      let t = x[1].trim(), carry = "";
+      if (t.length > 46 || /^[^A-ZÁÉÍÓÚÑ]/.test(t)) {
+        const mm = t.match(TITLE_TAIL);
+        if (mm) { carry = t.slice(0, mm.index).trim(); t = mm[1]; }
+      }
+      m.push({ t, l: +x[2], a: x.index, b: re.lastIndex, carry });
+    }
+    if (m.length) {
+      let out = "";
+      const intro = (mainTxt.slice(0, m[0].a) + (m[0].carry ? " " + m[0].carry : "")).trim();
+      if (intro) out += formatFullProse(intro);
+      m.forEach((h, i) => {
+        let body = mainTxt.slice(h.b, i + 1 < m.length ? m[i + 1].a : mainTxt.length).trim();
+        if (i + 1 < m.length && m[i + 1].carry) body += " " + m[i + 1].carry;
+        const disp = fixName(h.t, clName, h.l, subName || null);
+        out += `<div class="prose-feat-card"><div class="prose-feat-head"><span class="prose-feat-title">${esc(disp)}</span><span class="prose-feat-lvl">Nivel ${h.l}</span></div>${formatFullProse(body)}</div>`;
+      });
+      if (tailTxt.trim()) out += `<hr>${formatFullProse(tailTxt)}`;
+      return out;
+    }
+
+    return formatFullProse(raw);
   }
 
   // =========================================================================
@@ -5929,6 +6109,15 @@
   window.setHpMethod = function(m) { char.hpMethod = m; saveChar(); render(); };
 
   window.selectRace = function(id) { char.razaId = Number(id); char.subrazaIdx = 0; saveChar(); render(); };
+  window.pickRaceResult = function(raceId, subIdx) {
+    char.razaId = Number(raceId);
+    char.subrazaIdx = Number(subIdx) || 0;
+    UI.raceSearch = "";
+    saveChar(); render();
+    const r = getRace(), sr = getSubrace(r);
+    if (r) toast("Raza seleccionada: " + fixName(r.nombre) + (sr ? " — " + fixName(sr.nombre) : ""));
+  };
+  window.clearRaceSearch = function() { UI.raceSearch = ""; render(); };
   window.setFlexPick = function(idx, statKey) {
     if (!Array.isArray(char.flexPicks)) char.flexPicks = ["FUE", "CON", "DES"];
     char.flexPicks[idx] = statKey;
@@ -6345,12 +6534,51 @@
     if (section === "extras") {
       openModal(`${c.nombre} — Extras`, (c.extras || []).map(ex => `<h3 style="color:var(--accent);margin-top:0;">${esc(ex.titulo)}</h3>${formatFullProse(ex.contenido)}`).join("<hr>"));
     } else {
-      openModal(`${c.nombre} — Rasgos Base`, formatFullProse(c.rasgos_base) + (c.opciones_tasha ? `<hr><h3>Opciones de Tasha</h3>${formatFullProse(c.opciones_tasha)}` : ""));
+      const baseHtml = formatClassFeaturesModal(c.rasgos_base, c.nombre, null);
+      const tashaHtml = c.opciones_tasha ? `<hr><h3 style="color:var(--accent);">Opciones de Tasha</h3>${formatClassFeaturesModal(c.opciones_tasha, c.nombre, null)}` : "";
+      openModal(`${c.nombre} — Rasgos Base`, baseHtml + tashaHtml);
     }
   };
   window.openSubclassDetail = function(classId, subId) {
     const c = getClassById(classId), s = getSubclass(c, subId);
-    if (s) openModal(`${c.nombre} — ${s.nombre}`, formatFullProse(s.descripcion));
+    if (!s) return;
+    let html = "";
+    if (s.descripcion) html += formatClassFeaturesModal(s.descripcion, c.nombre, s.nombre);
+    // Conjuros de subclase (RO o Homebrew)
+    if (s.conjuros_subclase && Array.isArray(s.conjuros_subclase.lista)) {
+      html += `<div class="callout callout-accent" style="margin:10px 0;"><strong>Conjuros de Subclase:</strong><table class="stat-table" style="margin-top:6px;"><thead><tr><th>Nv.</th><th>Conjuros</th></tr></thead><tbody>` +
+        s.conjuros_subclase.lista.map(row => `<tr><td><strong>${row.nivel_clase}</strong></td><td style="text-align:left;">${(row.hechizos || []).map(h => esc(fixName(h.nombre))).join(", ")}</td></tr>`).join("") +
+        `</tbody></table></div>`;
+    } else if (Array.isArray(s.conjuros_vinculo) && s.conjuros_vinculo.length) {
+      const byLvl = {};
+      s.conjuros_vinculo.forEach(v => { (byLvl[v.nivel_clase] = byLvl[v.nivel_clase] || []).push(v.nombre || (findAnySpell(v.hechizo_id) || {}).nombre || ""); });
+      html += `<div class="callout callout-accent" style="margin:10px 0;"><strong>Conjuros del Vínculo:</strong><table class="stat-table" style="margin-top:6px;"><thead><tr><th>Nv.</th><th>Conjuros</th></tr></thead><tbody>` +
+        Object.keys(byLvl).sort((a, b) => a - b).map(lv => `<tr><td><strong>${lv}</strong></td><td style="text-align:left;">${byLvl[lv].map(n => esc(fixName(n))).join(", ")}</td></tr>`).join("") +
+        `</tbody></table></div>`;
+    }
+    // Rasgos estructurados por nivel (subclases RO / Homebrew)
+    const subArr = Array.isArray(s.rasgos_por_nivel) ? s.rasgos_por_nivel : (Array.isArray(s.rasgos) ? s.rasgos : null);
+    if (subArr && subArr.length) {
+      html += subArr.map(r => {
+        const disp = fixName(r.nombre || r.titulo, c.nombre, r.nivel, s.nombre);
+        return `<div class="prose-feat-card"><div class="prose-feat-head"><span class="prose-feat-title">${esc(disp)}</span>${r.nivel ? `<span class="prose-feat-lvl">Nivel ${r.nivel}</span>` : ""}</div>${formatFullProse(r.descripcion || r.texto || "")}</div>`;
+      }).join("");
+    }
+    // Catálogos Super Novice
+    if (s.catalogos) {
+      const cat = s.catalogos;
+      if (cat.catalogo_a_competencias) {
+        html += `<div class="prose-subhead">Catálogo A — Competencias</div><table class="stat-table"><thead><tr><th>Paquete</th><th>Competencias</th></tr></thead><tbody>` +
+          cat.catalogo_a_competencias.map(x => `<tr><td style="text-align:left;"><strong>${esc(x.paquete)}</strong></td><td style="text-align:left;">${esc(x.competencias)}</td></tr>`).join("") + `</tbody></table>`;
+      }
+      [["catalogo_b_pasivos", "Catálogo B — Rasgos Pasivos"], ["catalogo_c_activos", "Catálogo C — Rasgos Activos"], ["catalogo_d_magicos", "Catálogo D — Rasgos Mágicos"]].forEach(([k, title]) => {
+        if (cat[k] && cat[k].length) {
+          html += `<div class="prose-subhead">${esc(title)}</div>` +
+            cat[k].map(x => `<p style="margin:0 0 6px;"><strong>${esc(x.rasgo)}</strong> <span class="tag">${esc(x.origen)}</span>: ${inlineRich(x.funcionamiento, false)}</p>`).join("");
+        }
+      });
+    }
+    openModal(`${c.nombre} — ${fixName(s.nombre)}`, html || "<p>Sin descripción disponible.</p>");
   };
   window.openFeatDetail = function(id) {
     const f = getFeatById(id);
@@ -6437,6 +6665,21 @@
       });
     };
     bindSearch("raceSearch", "raceSearch");
+    const rInp = document.getElementById("raceSearch");
+    if (rInp) {
+      rInp.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          const firstBtn = document.querySelector('[data-race-hit="0"]');
+          if (firstBtn) {
+            e.preventDefault();
+            pickRaceResult(Number(firstBtn.dataset.raceId), Number(firstBtn.dataset.subIdx));
+          }
+        } else if (e.key === "Escape" && UI.raceSearch) {
+          e.preventDefault();
+          clearRaceSearch();
+        }
+      });
+    }
     bindSearch("spellSearch", "spellSearch");
     bindSearch("extraSpellSearch", "extraSpellSearch");
   }
