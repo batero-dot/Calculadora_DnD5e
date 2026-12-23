@@ -21,7 +21,24 @@
     flex-wrap: wrap;
     margin-bottom: 20px;
   }
-  .hub-hero h1 { margin: 0 0 6px; font-size: 1.75rem; color: var(--accent, #7d1f1b); }
+  .hub-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .hub-hero h1 { margin: 0; font-size: 1.75rem; color: var(--accent, #7d1f1b); }
+  .hub-ver {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: var(--bg-subtle, #ebe2d2);
+    border: 1px solid var(--border, #cfc2ad);
+    color: var(--ink-muted, #615548);
+    letter-spacing: .3px;
+  }
   .hub-hero p { margin: 0; color: var(--ink-muted, #615548); max-width: 660px; }
   .hub-grid {
     display: grid;
@@ -79,7 +96,10 @@
   <main class="hub-wrap">
     <section class="hub-hero">
       <div>
-        <h1 class="serif">Herramientas de Mesa — D&amp;D 5e</h1>
+        <div class="hub-title-row">
+          <h1 class="serif">Herramientas de Mesa — D&amp;D 5e</h1>
+          <span class="hub-ver" title="Versión actual del motor y compendio">v1.5.0</span>
+        </div>
         <p>Elige la versión del creador de personajes o abre el compendio de consulta rápida. Tus fichas se guardan automáticamente en tu propio navegador y puedes exportarlas en formato <code>.json</code> o imprimirlas en tamaño Carta.</p>
       </div>
       <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">Modo Oscuro</button>
@@ -117,14 +137,14 @@
         <div>
           <span class="hub-badge ok">Consulta rápida</span>
           <h2 class="serif">Compendio de Mesa</h2>
-          <p>Buscador instantáneo (Ctrl+K), reglas rápidas de combate y condiciones, hechizos, razas, dotes, clases y equipo.</p>
+          <p>Buscador instantáneo (Ctrl+K) con rasgos, reglas rápidas de combate y condiciones, hechizos, razas, dotes, clases y equipo.</p>
         </div>
         <span class="hub-go">Abrir compendio &rarr;</span>
       </a>
     </section>
 
     <div class="hub-note">
-      <strong>Nota para jugadores:</strong> cada persona guarda sus personajes de forma privada en su propio dispositivo. Para respaldar una ficha o enviársela al DM, usa el botón <strong>Guardar .json</strong> en la barra superior.
+      <strong>Nota para jugadores:</strong> cada persona guarda sus personajes de forma privada en su propio dispositivo. Para respaldar una ficha o enviársela al DM, usa el botón <strong>Guardar .json</strong> en la barra superior. Si acabamos de subir una actualización y ves una versión anterior, recarga con <strong>Ctrl + F5</strong>.
     </div>
   </main>
 

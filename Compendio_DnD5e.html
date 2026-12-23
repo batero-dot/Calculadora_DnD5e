@@ -801,6 +801,9 @@
     border: 1px dashed var(--border);
     border-radius: var(--radius);
   }
+  .ver-pill { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+  .warn-pill { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: #fae3e3; border: 1px solid #9c2020; color: #9c2020; cursor: pointer; white-space: nowrap; }
+  [data-theme="dark"] .warn-pill { background: #3b1e1e; border-color: #eb7171; color: #eb7171; }
 </style>
 </head>
 <body>
@@ -819,6 +822,8 @@
         <span>&#128269; Buscar en todo el compendio...</span>
         <span class="kbd">Ctrl+K</span>
       </button>
+      <button type="button" class="warn-pill" id="compWarnBtn" style="display:none;" onclick="openCompWarningsModal()" title="Ver avisos de integridad de datos"></button>
+      <span class="ver-pill" id="compVerPill" title="Versión activa del Compendio">v1.5.0</span>
       <button class="btn" id="themeBtn" onclick="toggleTheme()">Modo Oscuro</button>
     </div>
   </div>
@@ -1036,8 +1041,10 @@
   let currentModalPayload = null;
   let paletteItems = [];
   let paletteSel = 0;
+  const COMP_VERSION = "v1.5.0";
   let hasHB = false;
   let hasRO = false;
+  let compWarnings = [];
 
   function norm(s) {
     return (s || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -1121,11 +1128,14 @@
         if (sp && !sp.clases.includes("Hoja Espiritual")) sp.clases.push("Hoja Espiritual");
       });
     }
+    compWarnings = [];
     if (Array.isArray(DATA.hechizos_ro)) {
       hasRO = true;
       DATA.hechizos_ro.forEach(sp => {
         if (!spById.has(sp.id)) {
           spById.set(sp.id, Object.assign({}, sp, { _origen: "ro", clases: Array.isArray(sp.clases) ? [...sp.clases] : [] }));
+        } else if (spById.get(sp.id).nombre !== sp.nombre) {
+          compWarnings.push(`Colisión de ID en hechizos RO: #${sp.id} "${sp.nombre}" choca con "${spById.get(sp.id).nombre}"`);
         }
       });
     }
@@ -1172,25 +1182,171 @@
       : [];
     allClasses = baseClasses.concat(hbClasses, roClasses);
 
-    // 3. Armas (Oficiales + Shinobi Homebrew + Armas RO)
+    // 3. Armas (Oficiales + Shinobi Homebrew + Armas RO) con detección de colisiones de ID
     const eq = DATA.equipo || {};
-    allWeapons = (eq.armas || []).map(w => Object.assign({}, w, { _origen: "oficial" }));
+    const weaponIdsSeen = new Map();
+    allWeapons = [];
+    (eq.armas || []).forEach(w => {
+      if (w.id != null) {
+        if (weaponIdsSeen.has(String(w.id))) compWarnings.push(`ID duplicado en armas oficiales: #${w.id} ("${weaponIdsSeen.get(String(w.id))}" y "${w.nombre}")`);
+        else weaponIdsSeen.set(String(w.id), w.nombre);
+      }
+      allWeapons.push(Object.assign({}, w, { _origen: "oficial" }));
+    });
     if (DATA.equipo_homebrew && Array.isArray(DATA.equipo_homebrew.armas_shinobi)) {
       hasHB = true;
-      DATA.equipo_homebrew.armas_shinobi.forEach(w => allWeapons.push(Object.assign({}, w, { _origen: "homebrew" })));
+      DATA.equipo_homebrew.armas_shinobi.forEach(w => {
+        if (w.id != null && weaponIdsSeen.has(String(w.id)) && weaponIdsSeen.get(String(w.id)) !== w.nombre) {
+          compWarnings.push(`Colisión de ID en armas Homebrew: #${w.id} "${w.nombre}" choca con "${weaponIdsSeen.get(String(w.id))}"`);
+        } else if (w.id != null) {
+          weaponIdsSeen.set(String(w.id), w.nombre);
+        }
+        allWeapons.push(Object.assign({}, w, { _origen: "homebrew" }));
+      });
     }
     if (DATA.equipo_ro && Array.isArray(DATA.equipo_ro.armas_ro)) {
       hasRO = true;
-      DATA.equipo_ro.armas_ro.forEach(w => allWeapons.push(Object.assign({}, w, { _origen: "ro" })));
+      DATA.equipo_ro.armas_ro.forEach(w => {
+        const roId = String(100 + Number(w.id));
+        if (weaponIdsSeen.has(roId) && weaponIdsSeen.get(roId) !== w.nombre) {
+          compWarnings.push(`Colisión de ID en armas RO: #${roId} "${w.nombre}" choca con "${weaponIdsSeen.get(roId)}"`);
+        } else {
+          weaponIdsSeen.set(roId, w.nombre);
+        }
+        allWeapons.push(Object.assign({}, w, { _origen: "ro" }));
+      });
     }
 
-    // Subtítulo dinámico indicando módulos cargados
+    // Validación general de IDs duplicados y referencias de conjuros en subclases
+    const checkDup = (arr, lbl) => {
+      if (!Array.isArray(arr)) return;
+      const seen = new Map();
+      arr.forEach(item => {
+        if (!item || item.id == null) return;
+        const k = String(item.id);
+        if (seen.has(k)) compWarnings.push(`ID duplicado en ${lbl}: #${k} ("${seen.get(k)}" y "${item.nombre || "?"}")`);
+        else seen.set(k, item.nombre || "?");
+      });
+    };
+    checkDup(DATA.hechizos, "hechizos");
+    checkDup(DATA.razas, "razas");
+    checkDup(DATA.dotes, "dotes");
+    checkDup(DATA.trasfondos, "trasfondos");
+    if (eq.armaduras) checkDup(eq.armaduras, "armaduras");
+    allClasses.forEach(cl => {
+      (cl.subclases || []).forEach(sb => {
+        if (sb.conjuros_subclase && Array.isArray(sb.conjuros_subclase.lista)) {
+          sb.conjuros_subclase.lista.forEach(row => (row.hechizos || []).forEach(h => {
+            if (!spById.has(h.hechizo_id)) compWarnings.push(`Conjuro inexistente en subclase "${sb.nombre}": #${h.hechizo_id} (${h.nombre || "?"})`);
+          }));
+        }
+        if (Array.isArray(sb.conjuros_vinculo)) {
+          sb.conjuros_vinculo.forEach(v => {
+            if (!spById.has(v.hechizo_id)) compWarnings.push(`Conjuro inexistente en vínculo "${sb.nombre}": #${v.hechizo_id}`);
+          });
+        }
+      });
+    });
+    compWarnings = [...new Set(compWarnings)];
+    if (compWarnings.length) console.warn(`[Compendio D&D 5e ${COMP_VERSION} — Validador]`, compWarnings);
+
+    // Subtítulo dinámico indicando versión y módulos cargados
     const mods = ["Oficial"];
     if (hasHB) mods.push("Homebrew");
     if (hasRO) mods.push("Ragnarok Online");
     if (window.DND_AJUSTES) mods.push("Ajustes");
     const bsub = document.getElementById("brandSub");
-    if (bsub) bsub.textContent = "Consulta rápida en mesa • Módulos activos: " + mods.join(" + ");
+    if (bsub) bsub.textContent = `Consulta rápida en mesa (${COMP_VERSION}) • Módulos activos: ${mods.join(" + ")}`;
+    const vpill = document.getElementById("compVerPill");
+    if (vpill) vpill.textContent = COMP_VERSION;
+    const wbtn = document.getElementById("compWarnBtn");
+    if (wbtn) {
+      if (compWarnings.length) {
+        wbtn.style.display = "inline-block";
+        wbtn.textContent = `⚠ ${compWarnings.length} aviso${compWarnings.length === 1 ? "" : "s"}`;
+      } else {
+        wbtn.style.display = "none";
+      }
+    }
+
+    // Alias frecuentes en español/inglés para búsquedas en mesa (Ctrl+K y pestaña Hechizos)
+    const SPELL_ALIASES = {
+      "encontrar corcel": "hallar corcel invocar montura convocar montura find steed",
+      "encontrar montura": "hallar corcel encontrar corcel convocar montura find steed",
+      "convocar montura": "hallar corcel encontrar corcel encontrar montura find steed",
+      "encontrar corcel mayor": "hallar corcel mayor encontrar montura mayor find greater steed",
+      "paso brumoso": "paso neblinoso misty step",
+      "contrahechizo": "contrarrestar hechizo contra conjuro counterspell",
+      "curar heridas": "sanar heridas cure wounds",
+      "fuego feerico": "fuego de hadas faerie fire",
+      "represion infernal": "reprimenda infernal hellish rebuke",
+      "burla danina": "burla cruel burla viciosa vicious mockery",
+      "descarga sobrenatural": "rayo sobrenatural eldritch blast",
+      "mano de mago": "mano magica mage hand",
+      "piedad con los moribundos": "estabilizar salvar a los moribundos spare the dying",
+      "zancada prodigiosa": "paso largo zancada larga longstrider",
+      "pasar sin dejar rastro": "pasar sin rastro pass without trace",
+      "hechizar persona": "encantar persona charm person",
+      "disfrazarse": "disfrazar el aspecto disguise self",
+      "escudo": "shield",
+      "bola de fuego": "fireball",
+      "bendicion": "bless",
+      "inmovilizar persona": "retener persona hold person",
+      "inmovilizar monstruo": "retener monstruo hold monster",
+      "arma espiritual": "espada espiritual spiritual weapon",
+      "espiritus guardianes": "guardianes espirituales spirit guardians",
+      "revivificar": "revivir revivify",
+      "palabra de curacion": "palabra sanadora healing word"
+    };
+    allSpells.forEach(sp => {
+      const a1 = SPELL_ALIASES[norm(sp.nombre)] || "";
+      const a2 = SPELL_ALIASES[norm(fixName(sp.nombre))] || "";
+      sp._alias = (a1 + " " + a2).trim();
+    });
+
+    // Extractor de rasgos para indexar rasgos de clase (Oficial, Homebrew y RO) y subclase
+    const CAPW_C = "[A-ZÁÉÍÓÚÑ][\\wáéíóúñ'’-]*", CONN_C = "(?:de|del|la|las|los|el|y|en|con|para|a|al)";
+    const TITLE_TAIL_C = new RegExp("(" + CAPW_C + "(?:\\s+(?:" + CONN_C + "\\s+){0,2}" + CAPW_C + ")*)\\s*$");
+    const FEAT_NOISE_C = /^(mejora de (la )?(puntuaci[oó]n de )?caracter[ií]sticas?|aumento de (puntuaci[oó]n de )?caracter[ií]sticas?)$/i;
+
+    function parseFeaturesForIndex(text) {
+      if (!text) return [];
+      const cutIdx = text.indexOf("Lista Base de Conjuros");
+      const clean = cutIdx >= 0 ? text.slice(0, cutIdx) : text;
+      // 1) Formato Homebrew / Novice: "Nivel X: Título" o "Nivel X — Título"
+      const hbRe = /^Nivel\s+(\d+)\s*(?:—|:)\s*([^\n]+)$/gm;
+      const hm = []; let hx;
+      while ((hx = hbRe.exec(clean))) {
+        const rest = hx[2].trim();
+        let title = rest, inlineBody = "";
+        const colonIdx = rest.indexOf(": ");
+        if (colonIdx > 0 && colonIdx < 80) { title = rest.slice(0, colonIdx).trim(); inlineBody = rest.slice(colonIdx + 2).trim(); }
+        else title = rest.replace(/:$/, "").trim();
+        hm.push({ t: title, l: +hx[1], a: hx.index, b: hbRe.lastIndex, inlineBody });
+      }
+      if (hm.length) {
+        return hm.map((h, i) => {
+          const tail = clean.slice(h.b, i + 1 < hm.length ? hm[i + 1].a : clean.length).trim();
+          return { name: h.t, lvl: h.l, body: [h.inlineBody, tail].filter(Boolean).join("\n\n").trim() };
+        });
+      }
+      // 2) Formato Oficial: "Título\n\nRasgo de Nivel X...\n"
+      const re = /([^\n]{2,220})\n\nRasgo de Nivel (\d+)[^\n]*\n/g;
+      const m = []; let x;
+      while ((x = re.exec(clean))) {
+        let t = x[1].trim(), carry = "";
+        if (t.length > 46 || /^[^A-ZÁÉÍÓÚÑ]/.test(t)) {
+          const mm = t.match(TITLE_TAIL_C);
+          if (mm) { carry = t.slice(0, mm.index).trim(); t = mm[1]; }
+        }
+        m.push({ t, l: +x[2], a: x.index, b: re.lastIndex, carry });
+      }
+      return m.map((h, i) => {
+        let body = clean.slice(h.b, i + 1 < m.length ? m[i + 1].a : clean.length).trim();
+        if (i + 1 < m.length && m[i + 1].carry) body += " " + m[i + 1].carry;
+        return { name: h.t, lvl: h.l, body };
+      });
+    }
 
     // 4. Construir Índice Global de Búsqueda (Ctrl+K)
     globalIndex = [];
@@ -1206,9 +1362,9 @@
     allSpells.forEach(sp => {
       const disp = fixName(sp.nombre);
       globalIndex.push({
-        cat: "Hechizos", title: disp, origin: sp._origen,
+        cat: "Hechizos", title: disp, rawTitle: sp.nombre, alias: sp._alias || "", origin: sp._origen,
         sub: `${levelLabel(sp.nivel)} • ${sp.escuela} • ${(sp.clases || []).slice(0, 4).join(", ")}`,
-        search: norm(sp.nombre + " " + disp + " " + sp.escuela + " " + (sp.clases || []).join(" ")),
+        search: norm(sp.nombre + " " + disp + " " + (sp._alias || "") + " " + sp.escuela + " " + (sp.clases || []).join(" ")),
         action: () => openSpellModal(sp.id)
       });
     });
@@ -1219,14 +1375,99 @@
         search: norm(cl.nombre + " " + cl.caracteristica_principal),
         action: () => jumpToClass(idx, "resumen")
       });
+      // Indexar rasgos base de clase (Oficial, Homebrew y RO)
+      parseFeaturesForIndex(cl.rasgos_base || "").forEach(ft => {
+        if (!ft.name || FEAT_NOISE_C.test(ft.name)) return;
+        const fDisp = fixName(ft.name, cl.nombre, ft.lvl, null);
+        globalIndex.push({
+          cat: "Rasgos", title: fDisp, rawTitle: ft.name, origin: cl._origen,
+          sub: `${cl.nombre} • Nivel ${ft.lvl}`,
+          search: norm(ft.name + " " + fDisp + " " + cl.nombre + " " + (ft.body || "").slice(0, 360)),
+          action: () => openFeatureModal(fDisp, `${cl.nombre} • Rasgo de Nivel ${ft.lvl}`, ft.body, () => jumpToClass(idx, "rasgos"), `Ver clase ${cl.nombre}`)
+        });
+      });
+      // Indexar opciones de Tasha si existen
+      if (cl.opciones_tasha) {
+        parseFeaturesForIndex(cl.opciones_tasha).forEach(ft => {
+          if (!ft.name || FEAT_NOISE_C.test(ft.name)) return;
+          const fDisp = fixName(ft.name, cl.nombre, ft.lvl, null);
+          globalIndex.push({
+            cat: "Rasgos", title: fDisp, rawTitle: ft.name, origin: cl._origen,
+            sub: `${cl.nombre} (Opciones de Tasha) • Nivel ${ft.lvl}`,
+            search: norm(ft.name + " " + fDisp + " tasha " + cl.nombre + " " + (ft.body || "").slice(0, 320)),
+            action: () => openFeatureModal(fDisp, `${cl.nombre} (Opciones de Tasha) • Nivel ${ft.lvl}`, ft.body, () => jumpToClass(idx, "rasgos"), `Ver clase ${cl.nombre}`)
+          });
+        });
+      }
+      // Indexar extras de clase (Invocaciones, Metamagia, Maniobras, Infusiones, etc.)
+      (cl.extras || []).forEach(ex => {
+        if (!ex || !ex.titulo) return;
+        globalIndex.push({
+          cat: "Rasgos", title: ex.titulo, origin: cl._origen,
+          sub: `${cl.nombre} • Extras / Opciones`,
+          search: norm(ex.titulo + " " + cl.nombre + " " + (ex.contenido || "").slice(0, 480)),
+          action: () => openFeatureModal(ex.titulo, `${cl.nombre} • Extras`, ex.contenido, () => jumpToClass(idx, "extras"), `Ver extras de ${cl.nombre}`)
+        });
+      });
+      // Indexar subclases y TODOS sus rasgos individuales
       (cl.subclases || []).forEach(sb => {
         const sDisp = fixName(sb.nombre);
+        const sbOrigin = sb._origen || cl._origen;
         globalIndex.push({
-          cat: "Subclases", title: sDisp, origin: sb._origen || cl._origen,
+          cat: "Subclases", title: sDisp, rawTitle: sb.nombre, origin: sbOrigin,
           sub: `Subclase de ${cl.nombre}`,
           search: norm(sb.nombre + " " + sDisp + " " + cl.nombre),
           action: () => openSubclassModal(idx, sb.id)
         });
+        const subArr = Array.isArray(sb.rasgos_por_nivel) ? sb.rasgos_por_nivel : (Array.isArray(sb.rasgos) ? sb.rasgos : null);
+        if (subArr && subArr.length) {
+          subArr.forEach(r => {
+            const rRaw = r.nombre || r.titulo || "";
+            if (!rRaw) return;
+            const rDisp = fixName(rRaw, cl.nombre, r.nivel, sb.nombre);
+            const rDesc = r.descripcion || r.texto || "";
+            globalIndex.push({
+              cat: "Rasgos", title: rDisp, rawTitle: rRaw, origin: sbOrigin,
+              sub: `${cl.nombre} — ${sDisp}${r.nivel ? " • Nivel " + r.nivel : ""}`,
+              search: norm(rRaw + " " + rDisp + " " + cl.nombre + " " + sDisp + " " + rDesc.slice(0, 360)),
+              action: () => openFeatureModal(rDisp, `${cl.nombre} — ${sDisp}${r.nivel ? " • Nivel " + r.nivel : ""}`, rDesc, () => openSubclassModal(idx, sb.id), `Ver subclase ${sDisp}`)
+            });
+          });
+        } else if (sb.descripcion) {
+          parseFeaturesForIndex(sb.descripcion).forEach(ft => {
+            if (!ft.name || FEAT_NOISE_C.test(ft.name)) return;
+            const fDisp = fixName(ft.name, cl.nombre, ft.lvl, sb.nombre);
+            globalIndex.push({
+              cat: "Rasgos", title: fDisp, rawTitle: ft.name, origin: sbOrigin,
+              sub: `${cl.nombre} — ${sDisp} • Nivel ${ft.lvl}`,
+              search: norm(ft.name + " " + fDisp + " " + cl.nombre + " " + sDisp + " " + (ft.body || "").slice(0, 360)),
+              action: () => openFeatureModal(fDisp, `${cl.nombre} — ${sDisp} • Nivel ${ft.lvl}`, ft.body, () => openSubclassModal(idx, sb.id), `Ver subclase ${sDisp}`)
+            });
+          });
+        }
+        // Catálogos del Super Novice
+        if (sb.catalogos) {
+          (sb.catalogos.catalogo_a_competencias || []).forEach(it => {
+            globalIndex.push({
+              cat: "Rasgos", title: it.paquete, origin: sbOrigin,
+              sub: `${sDisp} (Cat. A Competencias)`,
+              search: norm(it.paquete + " super novice catalogo a " + (it.competencias || "")),
+              action: () => openFeatureModal(it.paquete, `${sDisp} — Catálogo A (Competencias)`, `${it.competencias || ""}${it.requisito && it.requisito !== "Ninguno" ? "
+
+Requisito: " + it.requisito : ""}`, () => openSubclassModal(idx, sb.id), `Ver ${sDisp}`)
+            });
+          });
+          [["catalogo_b_pasivos", "Cat. B Pasivo"], ["catalogo_c_activos", "Cat. C Activo"], ["catalogo_d_magicos", "Cat. D Mágico"]].forEach(([k, lbl]) => {
+            (sb.catalogos[k] || []).forEach(it => {
+              globalIndex.push({
+                cat: "Rasgos", title: it.rasgo, origin: sbOrigin,
+                sub: `${sDisp} (${lbl} • ${it.origen})`,
+                search: norm(it.rasgo + " " + it.origen + " super novice " + (it.funcionamiento || "")),
+                action: () => openFeatureModal(it.rasgo, `${sDisp} — ${lbl} (${it.origen})`, it.funcionamiento, () => openSubclassModal(idx, sb.id), `Ver ${sDisp}`)
+              });
+            });
+          });
+        }
       });
     });
     (DATA.razas || []).forEach(rz => {
@@ -1317,39 +1558,56 @@
 
   function inlineFormat(txt, linkSpells) {
     let s = esc(txt);
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[\s(])\*([^*\s][^*]*?[^*\s]|[^*\s])\*(?=[\s.,;:!?)]|$)/g, "$1<em>$2</em>");
     if (linkSpells && spellLinkRegex) {
-      s = s.replace(spellLinkRegex, match => {
-        const sp = spellMapByNorm.get(norm(match));
-        if (!sp) return match;
-        return `<span class="spell-link" onclick="openSpellModal(${sp.id}, true)">${match}</span>`;
-      });
+      s = s.split(/(<[^>]+>)/g).map((seg, i) => {
+        if (i % 2 === 1) return seg;
+        return seg.replace(spellLinkRegex, match => {
+          const sp = spellMapByNorm.get(norm(match));
+          if (!sp) return match;
+          return `<span class="spell-link" onclick="openSpellModal(${sp.id}, true)">${match}</span>`;
+        });
+      }).join("");
     }
     s = s.split(/(<[^>]+>)/g).map((seg, i) => (i % 2 === 1 ? seg : boldMech(seg))).join("");
-    s = s.replace(LEAD_LABEL_RE, "<strong>$1</strong>$2");
+    if (!/^<strong>/.test(s)) s = s.replace(LEAD_LABEL_RE, "<strong>$1</strong>$2");
     return s;
   }
 
   function formatProse(text, linkSpells) {
     if (!text) return "";
-    const blocks = String(text).split(/\n\n+/);
+    const blocks = String(text).replace(/\r\n?/g, "\n").split(/\n\n+/);
     let html = "";
     let inList = false;
+    const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
     blocks.forEach(b => {
-      const trimmed = b.trim();
-      if (!trimmed) return;
-      if (trimmed.startsWith("•") || trimmed.startsWith("- ")) {
-        if (!inList) { html += "<ul>"; inList = true; }
-        html += "<li>" + inlineFormat(trimmed.replace(/^[•\-]\s*/, ""), linkSpells) + "</li>";
-      } else {
-        if (inList) { html += "</ul>"; inList = false; }
-        if (trimmed.length < 75 && !/[.!?]$/.test(trimmed) && /^(Rasgo|Subrazas|Rasgos|Elementos|Opciones|Variantes|Acciones|Reacciones|Tabla|Puntos de Golpe|Competencias|Equipo|Multiclase|Creación Rápida|Nivel\s+\d+)/i.test(trimmed)) {
-          html += '<div class="subhead">' + esc(trimmed) + '</div>';
+      const lines = b.split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      let pBuf = [];
+      const flushP = () => {
+        if (!pBuf.length) return;
+        html += "<p>" + pBuf.map(l => inlineFormat(l, linkSpells)).join("<br>") + "</p>";
+        pBuf = [];
+      };
+      lines.forEach(line => {
+        const mB = line.match(/^(?:[•▪–]|[-*]\s+)\s*([\s\S]+)$/);
+        if (mB) {
+          flushP();
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += "<li>" + inlineFormat(mB[1].trim(), linkSpells) + "</li>";
+        } else if (line.length < 78 && !/[.!?]$/.test(line) && /^(Rasgo|Subrazas|Rasgos|Elementos|Opciones|Variantes|Acciones|Reacciones|Tabla|Puntos de Golpe|Competencias|Equipo|Multiclase|Creación Rápida|Nivel\s+\d+)/i.test(line)) {
+          flushP();
+          closeList();
+          html += '<div class="subhead">' + esc(line) + '</div>';
         } else {
-          html += "<p>" + inlineFormat(trimmed, linkSpells) + "</p>";
+          closeList();
+          pBuf.push(line);
         }
-      }
+      });
+      flushP();
     });
-    if (inList) html += "</ul>";
+    closeList();
     return '<div class="prose">' + html + '</div>';
   }
 
@@ -1571,6 +1829,28 @@
     openModal(disp, `Subclase de ${cl.nombre}${sb._origen === "ro" ? " • Ragnarok Online" : sb._origen === "homebrew" ? " • Homebrew" : ""}`, bodyHtml, sb.fuente || (sb.pagina ? "Pág. " + sb.pagina : ""), copyTxt, "subclase", `${cl.id}_${sb.id}`);
   };
 
+  window._featJumpFn = null;
+  window.runFeatJump = function() {
+    if (typeof window._featJumpFn === "function") {
+      const fn = window._featJumpFn;
+      closeModal();
+      fn();
+    }
+  };
+  window.openFeatureModal = function(title, subtitle, body, jumpFn, jumpLabel) {
+    window._featJumpFn = jumpFn || null;
+    const jumpBtn = jumpFn ? `<div style="margin-bottom:10px;"><button class="btn btn-primary" onclick="runFeatJump()">${esc(jumpLabel || "Ver ficha completa")} &rarr;</button></div>` : "";
+    openModal(title, subtitle, jumpBtn + formatProse(body || "Sin descripción detallada.", true), "Rasgo de clase / subclase", `${title} (${subtitle})
+
+${body || ""}`, null, null);
+  };
+  window.openCompWarningsModal = function() {
+    if (!compWarnings.length) { toast("Sin avisos de integridad de datos"); return; }
+    const html = `<div class="callout callout-accent">Se detectaron colisiones de ID o referencias rotas al fusionar los archivos de <code>datos/</code>:</div><div class="prose"><ul>${compWarnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`;
+    openModal(`Validador de Datos (${compWarnings.length} aviso${compWarnings.length === 1 ? "" : "s"})`, `Compendio D&D 5e ${COMP_VERSION}`, html, "Integridad de datos", compWarnings.join("
+"), null, null);
+  };
+
   window.openRuleModal = function(kind, id) {
     if (kind === "cond") {
       const c = TABLE_RULES.condiciones.find(x => x.id === id);
@@ -1643,13 +1923,18 @@
       const it = globalIndex[i];
       if (!terms.every(t => it.search.includes(t))) continue;
       const tNorm = norm(it.title);
-      const score = tNorm === q ? 100 : tNorm.startsWith(q) ? 80 : tNorm.includes(q) ? 50 : 20;
+      const rNorm = norm(it.rawTitle || "");
+      const aNorm = norm(it.alias || "");
+      const exact = tNorm === q || (rNorm && rNorm === q);
+      const starts = tNorm.startsWith(q) || (rNorm && rNorm.startsWith(q));
+      const inc = tNorm.includes(q) || (rNorm && rNorm.includes(q)) || (aNorm && aNorm.includes(q));
+      const score = exact ? 100 : starts ? 80 : inc ? 55 : 20;
       scored.push({ it, score });
     }
     scored.sort((a, b) => b.score - a.score || a.it.title.localeCompare(b.it.title));
 
     const top = scored.slice(0, 40).map(x => x.it);
-    const catOrder = ["Reglas de Mesa", "Hechizos", "Clases", "Subclases", "Dotes", "Razas", "Trasfondos", "Equipo"];
+    const catOrder = ["Reglas de Mesa", "Hechizos", "Rasgos", "Clases", "Subclases", "Dotes", "Razas", "Trasfondos", "Equipo"];
     const grouped = [];
     paletteItems = [];
     catOrder.forEach(cat => {
@@ -1867,7 +2152,7 @@
       if (state.spRitual && !sp.ritual) return false;
       if (state.spCorrected && !(sp.correcciones_aplicadas && sp.correcciones_aplicadas.length)) return false;
       if (q) {
-        const hay = norm(sp.nombre + " " + fixName(sp.nombre) + " " + sp.descripcion + " " + (sp.en_niveles_superiores || ""));
+        const hay = norm(sp.nombre + " " + fixName(sp.nombre) + " " + (sp._alias || "") + " " + sp.descripcion + " " + (sp.en_niveles_superiores || ""));
         if (!hay.includes(q)) return false;
       }
       return true;
