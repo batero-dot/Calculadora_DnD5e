@@ -1452,9 +1452,7 @@
               cat: "Rasgos", title: it.paquete, origin: sbOrigin,
               sub: `${sDisp} (Cat. A Competencias)`,
               search: norm(it.paquete + " super novice catalogo a " + (it.competencias || "")),
-              action: () => openFeatureModal(it.paquete, `${sDisp} — Catálogo A (Competencias)`, `${it.competencias || ""}${it.requisito && it.requisito !== "Ninguno" ? "
-
-Requisito: " + it.requisito : ""}`, () => openSubclassModal(idx, sb.id), `Ver ${sDisp}`)
+              action: () => openFeatureModal(it.paquete, `${sDisp} — Catálogo A (Competencias)`, `${it.competencias || ""}${it.requisito && it.requisito !== "Ninguno" ? "\n\nRequisito: " + it.requisito : ""}`, () => openSubclassModal(idx, sb.id), `Ver ${sDisp}`)
             });
           });
           [["catalogo_b_pasivos", "Cat. B Pasivo"], ["catalogo_c_activos", "Cat. C Activo"], ["catalogo_d_magicos", "Cat. D Mágico"]].forEach(([k, lbl]) => {
@@ -1840,15 +1838,12 @@ Requisito: " + it.requisito : ""}`, () => openSubclassModal(idx, sb.id), `Ver ${
   window.openFeatureModal = function(title, subtitle, body, jumpFn, jumpLabel) {
     window._featJumpFn = jumpFn || null;
     const jumpBtn = jumpFn ? `<div style="margin-bottom:10px;"><button class="btn btn-primary" onclick="runFeatJump()">${esc(jumpLabel || "Ver ficha completa")} &rarr;</button></div>` : "";
-    openModal(title, subtitle, jumpBtn + formatProse(body || "Sin descripción detallada.", true), "Rasgo de clase / subclase", `${title} (${subtitle})
-
-${body || ""}`, null, null);
+    openModal(title, subtitle, jumpBtn + formatProse(body || "Sin descripción detallada.", true), "Rasgo de clase / subclase", `${title} (${subtitle})\n\n${body || ""}`, null, null);
   };
   window.openCompWarningsModal = function() {
     if (!compWarnings.length) { toast("Sin avisos de integridad de datos"); return; }
     const html = `<div class="callout callout-accent">Se detectaron colisiones de ID o referencias rotas al fusionar los archivos de <code>datos/</code>:</div><div class="prose"><ul>${compWarnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`;
-    openModal(`Validador de Datos (${compWarnings.length} aviso${compWarnings.length === 1 ? "" : "s"})`, `Compendio D&D 5e ${COMP_VERSION}`, html, "Integridad de datos", compWarnings.join("
-"), null, null);
+    openModal(`Validador de Datos (${compWarnings.length} aviso${compWarnings.length === 1 ? "" : "s"})`, `Compendio D&D 5e ${COMP_VERSION}`, html, "Integridad de datos", compWarnings.join("\n"), null, null);
   };
 
   window.openRuleModal = function(kind, id) {
