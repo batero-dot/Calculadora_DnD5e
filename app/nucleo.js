@@ -1,4 +1,4 @@
-/* nucleo.js — Motor unificado del Creador de Personajes D&D 5e (v1.4.3)
+/* nucleo.js — Motor unificado del Creador de Personajes D&D 5e (v1.5.0)
    Soporta window.DND_MODE = 'oficial' | 'homebrew' | 'ro'
    Guárdalo dentro de la carpeta app/ junto a app/estilos.css (no requiere editar los HTML).
 */
@@ -21,6 +21,9 @@
       html,body,#app{overflow-anchor:none;}
       .roster-bar{max-width:1320px;margin:0 auto;padding:6px 18px;border-top:1px dashed var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg-surface);font-size:12px;}
       .roster-bar select{min-width:210px;max-width:300px;padding:4px 8px;font-size:12px;font-weight:700;}
+      .roster-meta{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+      .ver-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bg-subtle);border:1px solid var(--border);color:var(--ink-muted);letter-spacing:.2px;}
+      .warn-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--err-soft);border:1px solid var(--err);color:var(--err);cursor:pointer;}
       .carry-bar{height:7px;background:var(--bg-subtle);border-radius:99px;overflow:hidden;margin-top:5px;border:1px solid var(--border);}
       .carry-fill{height:100%;background:var(--ok);transition:width .2s;}
       .carry-fill.warn{background:var(--gold);}
@@ -69,7 +72,11 @@
     `;
     document.head.appendChild(st);
   })();
+  const APP_VERSION = "v1.5.0";
+  const MODE_LABEL = IS_HB ? "Homebrew" : IS_RO ? "Ragnarok Online" : "Oficial";
   const EXPORT_SUFFIX = IS_HB ? "_DnD5e_Homebrew.json" : IS_RO ? "_DnD5e_RO.json" : "_DnD5e.json";
+  let DATA_WARNINGS = [];
+  let _compatCollisions = [];
 
   // Compatibilidad e integración modular según el modo activo (oficial / homebrew / ro)
   function compat() {
@@ -86,8 +93,13 @@
         DATA.multiclase.competencias = DATA.multiclase_homebrew.competencias || [];
       }
       if (DATA.equipo_homebrew && Array.isArray(DATA.equipo_homebrew.armas_shinobi) && Array.isArray(eq.armas)) {
-        const existing = new Set(eq.armas.map(a => a.id));
-        DATA.equipo_homebrew.armas_shinobi.forEach(w => { if (!existing.has(w.id)) eq.armas.push(w); });
+        const byId = new Map(eq.armas.map(a => [a.id, a]));
+        DATA.equipo_homebrew.armas_shinobi.forEach(w => {
+          if (!byId.has(w.id)) { eq.armas.push(w); byId.set(w.id, w); }
+          else if (byId.get(w.id).nombre !== w.nombre) {
+            _compatCollisions.push(`Colisión de ID en armas Homebrew: #${w.id} "${w.nombre}" choca con "${byId.get(w.id).nombre}"`);
+          }
+        });
       }
       if (DATA.hechizos_hoja_espiritual && Array.isArray(DATA.hechizos_hoja_espiritual.lista_base) && Array.isArray(DATA.hechizos)) {
         const hojaIds = new Set(DATA.hechizos_hoja_espiritual.lista_base.map(x => x.id));
@@ -98,6 +110,7 @@
         });
       }
     } else if (IS_RO) {
+      // Modo RO estricto: solo se incluyen clases con subclases RO custom y clases base RO
       const rawClases = DATA._rawClases || [];
       const roSubs = Array.isArray(DATA.subclases_ro) ? DATA.subclases_ro : [];
       if (roSubs.length) {
@@ -116,20 +129,82 @@
         DATA.clases = Array.isArray(DATA.clases_ro) ? [...DATA.clases_ro] : [];
       }
       if (Array.isArray(DATA.hechizos_ro) && Array.isArray(DATA.hechizos)) {
-        const spIds = new Set(DATA.hechizos.map(s => s.id));
-        DATA.hechizos_ro.forEach(sp => { if (!spIds.has(sp.id)) DATA.hechizos.push(sp); });
+        const spById = new Map(DATA.hechizos.map(s => [s.id, s]));
+        DATA.hechizos_ro.forEach(sp => {
+          if (!spById.has(sp.id)) { DATA.hechizos.push(sp); spById.set(sp.id, sp); }
+          else if (spById.get(sp.id).nombre !== sp.nombre) {
+            _compatCollisions.push(`Colisión de ID en hechizos RO: #${sp.id} "${sp.nombre}" choca con "${spById.get(sp.id).nombre}"`);
+          }
+        });
       }
       if (DATA.equipo_ro && Array.isArray(DATA.equipo_ro.armas_ro) && Array.isArray(eq.armas)) {
-        const wIds = new Set(eq.armas.map(w => w.id));
+        const wById = new Map(eq.armas.map(w => [w.id, w]));
         DATA.equipo_ro.armas_ro.forEach(w => {
           const roId = 100 + Number(w.id);
-          if (!wIds.has(roId)) eq.armas.push(Object.assign({}, w, { id: roId }));
+          if (!wById.has(roId)) { const nw = Object.assign({}, w, { id: roId }); eq.armas.push(nw); wById.set(roId, nw); }
+          else if (wById.get(roId).nombre !== w.nombre) {
+            _compatCollisions.push(`Colisión de ID en armas RO: #${roId} "${w.nombre}" choca con "${wById.get(roId).nombre}"`);
+          }
         });
       }
     }
 
     Object.keys(eq).forEach(k => { if (Array.isArray(eq[k])) eq[k].forEach((x, i) => { if (x && typeof x === "object" && x.id == null) x.id = i + 1; }); });
     (DATA.razas || []).forEach(r => { if (Array.isArray(r.subrazas)) r.subrazas = r.subrazas.map(x => typeof x === "string" ? { nombre: x } : x); });
+  }
+
+  function validateDataIntegrity() {
+    const warns = [..._compatCollisions];
+    const checkDupIds = (arr, label) => {
+      if (!Array.isArray(arr)) return;
+      const seen = new Map();
+      arr.forEach(item => {
+        if (!item || item.id == null) return;
+        const k = String(item.id);
+        if (seen.has(k)) {
+          warns.push(`ID duplicado en ${label}: #${k} ("${seen.get(k)}" y "${item.nombre || "?"}")`);
+        } else {
+          seen.set(k, item.nombre || "?");
+        }
+      });
+    };
+    checkDupIds(DATA.hechizos, "hechizos");
+    checkDupIds(DATA.razas, "razas");
+    checkDupIds(DATA.clases, "clases");
+    checkDupIds(DATA.trasfondos, "trasfondos");
+    checkDupIds(DATA.dotes, "dotes");
+    if (DATA.equipo) {
+      checkDupIds(DATA.equipo.armas, "armas");
+      checkDupIds(DATA.equipo.armaduras, "armaduras");
+    }
+    const spellIds = new Set((DATA.hechizos || []).map(s => s.id));
+    if (spellIds.size) {
+      if (IS_OF && typeof OFFICIAL_SUBCLASS_SPELLS !== "undefined") {
+        Object.entries(OFFICIAL_SUBCLASS_SPELLS).forEach(([sub, pairs]) => {
+          pairs.forEach(([, sid]) => {
+            if (!spellIds.has(sid)) warns.push(`Conjuro inexistente en subclase oficial "${sub}": hechizo_id #${sid}`);
+          });
+        });
+      }
+      (DATA.clases || []).forEach(cl => {
+        (cl.subclases || []).forEach(sb => {
+          if (sb.conjuros_subclase && Array.isArray(sb.conjuros_subclase.lista)) {
+            sb.conjuros_subclase.lista.forEach(row => (row.hechizos || []).forEach(h => {
+              if (!spellIds.has(h.hechizo_id)) warns.push(`Conjuro inexistente en subclase "${sb.nombre}": #${h.hechizo_id} (${h.nombre || "?"})`);
+            }));
+          }
+          if (Array.isArray(sb.conjuros_vinculo)) {
+            sb.conjuros_vinculo.forEach(v => {
+              if (!spellIds.has(v.hechizo_id)) warns.push(`Conjuro inexistente en vínculo "${sb.nombre}": #${v.hechizo_id}`);
+            });
+          }
+        });
+      });
+    }
+    DATA_WARNINGS = [...new Set(warns)];
+    if (DATA_WARNINGS.length) {
+      console.warn(`[Creador D&D 5e ${APP_VERSION} — Validador de datos] ${DATA_WARNINGS.length} aviso(s):`, DATA_WARNINGS);
+    }
   }
   compat();
 
@@ -672,11 +747,11 @@
   // =========================================================================
   function createDefaultChar() {
     return {
-      nombre: "Nuevo Aventurero",
+      nombre: "",
       jugador: "",
-      alineamiento: "Neutral Bueno",
+      alineamiento: "",
       xp: 0,
-      razaId: 4, // Humano
+      razaId: null,
       subrazaIdx: 0,
       dragonAncestry: "Rojo",
       eladrinSeason: "Otoño",
@@ -693,7 +768,7 @@
       statMethod: "standard", // standard | pointbuy | roll | manual
       baseStats: { FUE: 15, DES: 13, CON: 14, INT: 8, SAB: 12, CAR: 10 },
       rolledPool: [],
-      clases: [{ classId: IS_HB ? 14 : 8, nivel: 1, subclaseId: null }],
+      clases: [{ classId: null, nivel: 1, subclaseId: null }],
       novice: {
         enfoque: "acero",
         catA: [],
@@ -705,8 +780,8 @@
       hpMethod: "average",
       hpManualBase: 10,
       hpBonusExtra: 0,
-      trasfondoId: 13, // Soldado
-      pickedSkills: IS_HB ? ["Percepción", "Persuasión"] : ["Percepción", "Supervivencia"],
+      trasfondoId: null,
+      pickedSkills: [],
       pickedExpertise: [],
       usarAstutoTasha: !IS_HB,
       idiomasExtra: "",
@@ -719,18 +794,14 @@
       maneuvers: [],
       invocations: [],
       infusions: [],
-      armorMode: IS_HB ? "eq:6" : "eq:10",
-      useShield: !IS_HB,
+      armorMode: "none",
+      useShield: false,
       acBonus: 0,
       initBonus: 0,
       speedBonus: 0,
-      weapons: [
-        { name: "Espada larga", stat: "FUE", prof: true, magic: 0, atkExtra: 0, dmgExtra: 0, damage: "1d8 cortante", props: "Versátil (1d10)" }
-      ],
-      inventory: [
-        "Equipo de Explorador (mochila, saco de dormir, equipo de cocina, yesquero, 10 antorchas, raciones 10 días, odre, 50 pies de cuerda)"
-      ],
-      coins: { pc: 0, pp: 0, pe: 0, po: 10, ppt: 0 },
+      weapons: [],
+      inventory: [],
+      coins: { pc: 0, pp: 0, pe: 0, po: 0, ppt: 0 },
       equipmentNotes: "",
       spells: [],
       extraSpells: [],
@@ -770,12 +841,11 @@
 
   function sanitizeCharClasses(cObj) {
     const validIds = new Set((DATA.clases || []).map(c => c.id));
-    if (validIds.size) {
-      if (!Array.isArray(cObj.clases) || !cObj.clases.some(x => validIds.has(Number(x.classId)))) {
-        cObj.clases = [{ classId: DATA.clases[0].id, nivel: 1, subclaseId: null }];
-      } else {
-        cObj.clases = cObj.clases.filter(x => validIds.has(Number(x.classId)));
-      }
+    if (!Array.isArray(cObj.clases) || !cObj.clases.length) {
+      cObj.clases = [{ classId: null, nivel: 1, subclaseId: null }];
+    } else if (validIds.size) {
+      const kept = cObj.clases.filter((x, idx) => (idx === 0 && (x.classId == null || x.classId === "")) || validIds.has(Number(x.classId)));
+      cObj.clases = kept.length ? kept : [{ classId: null, nivel: 1, subclaseId: null }];
     }
     const def = createDefaultChar();
     cObj.novice = Object.assign({}, def.novice, cObj.novice || {});
@@ -820,6 +890,7 @@
     return { activeId: id, list: [{ id, data: first }] };
   }
 
+  validateDataIntegrity();
   let roster = loadRoster();
   let char = roster.list.find(x => x.id === roster.activeId).data;
 
@@ -842,7 +913,6 @@
   };
   window.newCharSlot = function() {
     const fresh = sanitizeCharClasses(createDefaultChar());
-    fresh.nombre = "Aventurero #" + (roster.list.length + 1);
     const id = makeCharId();
     roster.list.push({ id, data: fresh });
     roster.activeId = id;
@@ -889,18 +959,18 @@
     clearTimeout(t._id);
     t._id = setTimeout(() => t.classList.remove("show"), 2300);
   }
-  function getRace() { return (DATA.razas || []).find(r => r.id === Number(char.razaId)) || (DATA.razas || [])[0]; }
+  function getRace() { return char.razaId ? ((DATA.razas || []).find(r => r.id === Number(char.razaId)) || null) : null; }
   function getSubrace(r) {
     if (!r || !r.subrazas || !r.subrazas.length) return null;
     const idx = Math.min(Math.max(0, Number(char.subrazaIdx) || 0), r.subrazas.length - 1);
     return r.subrazas[idx];
   }
-  function getClassById(id) { return (DATA.clases || []).find(c => c.id === Number(id)); }
+  function getClassById(id) { return id ? ((DATA.clases || []).find(c => c.id === Number(id)) || null) : null; }
   function getSubclass(cl, subId) {
     if (!cl || !subId) return null;
     return (cl.subclases || []).find(s => s.id === Number(subId)) || null;
   }
-  function getBackground() { return (DATA.trasfondos || []).find(t => t.id === Number(char.trasfondoId)) || (DATA.trasfondos || [])[0]; }
+  function getBackground() { return char.trasfondoId ? ((DATA.trasfondos || []).find(t => t.id === Number(char.trasfondoId)) || null) : null; }
   function getFeatById(id) { return (DATA.dotes || []).find(d => d.id === Number(id)) || null; }
 
   // =========================================================================
@@ -2380,8 +2450,8 @@
     const cruzadoEntry = classEntries.find(ce => ce.cl.nombre === "Paladín" && ce.sub && ce.sub.nombre === "Juramento del Cruzado" && ce.nivel >= 3);
     if (isDraconicSorc) maxHp += isDraconicSorc.nivel;
     if (cruzadoEntry) maxHp += cruzadoEntry.nivel * (cruzadoEntry.nivel >= 11 ? 2 : 1);
-    maxHp = Math.max(1, maxHp + (Number(char.hpBonusExtra) || 0));
-    const hitDiceStr = Object.entries(hitDiceMap).map(([d, cnt]) => `${cnt}${d.replace("1", "")}`).join(" + ");
+    maxHp = classEntries.length ? Math.max(1, maxHp + (Number(char.hpBonusExtra) || 0)) : Math.max(0, Number(char.hpBonusExtra) || 0);
+    const hitDiceStr = Object.entries(hitDiceMap).map(([d, cnt]) => `${cnt}${d.replace("1", "")}`).join(" + ") || "—";
 
     // 11. Salvaciones
     const saveProfs = new Set();
@@ -2546,8 +2616,8 @@
     const nameEl = document.getElementById("hdrName");
     if (document.activeElement !== nameEl) nameEl.value = char.nombre;
 
-    const jobStr = comp.classEntries.map(ce => `${ce.cl.nombre} ${ce.nivel}${ce.sub ? " (" + fixName(ce.sub.nombre) + ")" : ""}`).join(" / ");
-    const raceStr = comp.race ? fixName(comp.race.nombre) + (comp.subrace ? " — " + fixName(comp.subrace.nombre) : "") + (comp.dragonAncestryObj ? " (" + comp.dragonAncestryObj.id + ")" : "") : "";
+    const jobStr = comp.classEntries.map(ce => `${ce.cl.nombre} ${ce.nivel}${ce.sub ? " (" + fixName(ce.sub.nombre) + ")" : ""}`).join(" / ") || "Sin clase";
+    const raceStr = comp.race ? fixName(comp.race.nombre) + (comp.subrace ? " — " + fixName(comp.subrace.nombre) : "") + (comp.dragonAncestryObj ? " (" + comp.dragonAncestryObj.id + ")" : "") : "Sin raza";
     document.getElementById("hdrSub").textContent = `${jobStr} • ${raceStr}`;
 
     document.getElementById("hdrKpis").innerHTML = `
@@ -2572,7 +2642,7 @@
       }
     }
     if (rbar) {
-      const rSig = roster.activeId + "|" + roster.list.map(item => {
+      const rSig = APP_VERSION + "|" + DATA_WARNINGS.length + "|" + roster.activeId + "|" + roster.list.map(item => {
         const d = item.data || {};
         const lv = (d.clases || []).reduce((a, c) => a + (Number(c.nivel) || 1), 0) || 1;
         const c0 = d.clases && d.clases[0] ? getClassById(d.clases[0].classId) : null;
@@ -2587,12 +2657,16 @@
               const d = item.data || {};
               const lv = (d.clases || []).reduce((a, c) => a + (Number(c.nivel) || 1), 0) || 1;
               const c0 = d.clases && d.clases[0] ? getClassById(d.clases[0].classId) : null;
-              return `<option value="${esc(item.id)}" ${item.id === roster.activeId ? "selected" : ""}>${esc(d.nombre || "Sin nombre")} — ${esc(c0 ? c0.nombre : "")} Nv.${lv}</option>`;
+              return `<option value="${esc(item.id)}" ${item.id === roster.activeId ? "selected" : ""}>${esc(d.nombre || "Sin nombre")} — ${esc(c0 ? c0.nombre : "Sin clase")} Nv.${lv}</option>`;
             }).join("")}
           </select>
           <button class="btn btn-sm" onclick="newCharSlot()">+ Nuevo</button>
           <button class="btn btn-sm" onclick="dupCharSlot()">Duplicar</button>
           ${roster.list.length > 1 ? `<button class="btn btn-sm btn-danger" onclick="delCharSlot()">Eliminar</button>` : ""}
+          <span class="roster-meta">
+            ${DATA_WARNINGS.length ? `<button type="button" class="warn-pill" onclick="openDataWarningsModal()" title="Ver avisos de integridad de datos">&#9888; ${DATA_WARNINGS.length} aviso(s) de datos</button>` : ""}
+            <span class="ver-pill" title="Versión activa del motor unificado nucleo.js">${esc(MODE_LABEL)} &bull; ${esc(APP_VERSION)}</span>
+          </span>
         `;
       }
     }
@@ -2795,7 +2869,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2>Raza, Subraza y Linaje</h2>
-            <button class="btn btn-sm" onclick="openRaceDetail()">Leer ficha completa</button>
+            <button class="btn btn-sm" onclick="openRaceDetail()" ${r ? "" : "disabled"}>Leer ficha completa</button>
           </div>
           <div class="panel-body">
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
@@ -2822,7 +2896,8 @@
               <div>
                 <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Raza${(rq || UI.raceCatFilter) ? ` (${matchedRaces.length} de ${races.length})` : ""}:</label>
                 <select style="width:100%;" onchange="selectRace(this.value)">
-                  ${matchedRaces.map(rz => `<option value="${rz.id}" ${rz.id===char.razaId?"selected":""}>${esc(fixName(rz.nombre))} [${esc(rz.categoria)}]</option>`).join("")}
+                  <option value="" ${!char.razaId?"selected":""}>-- Seleccionar Raza --</option>
+                  ${matchedRaces.map(rz => `<option value="${rz.id}" ${rz.id===Number(char.razaId)?"selected":""}>${esc(fixName(rz.nombre))} [${esc(rz.categoria)}]</option>`).join("")}
                   ${raceCurrentOut ? `<optgroup label="Selección actual (fuera del filtro)"><option value="${comp.race.id}" selected>${esc(fixName(comp.race.nombre))} [${esc(comp.race.categoria)}]</option></optgroup>` : ""}
                 </select>
               </div>
@@ -2981,7 +3056,7 @@
                   })()}
                 </div>
               </div>
-            ` : ""}
+            ` : `<div class="callout" style="color:var(--ink-muted);">Selecciona una <strong>Raza</strong> arriba (o escríbela en el buscador) para aplicar sus bonos de característica, velocidad, idiomas y rasgos.</div>`}
           </div>
         </div>
       </div>
@@ -3461,13 +3536,13 @@
   function renderClasesTab(comp) {
     const allClasses = DATA.clases || [];
     const eligible = firstEligibleClass(comp);
-    const canAddMc = comp.totalLevel < 20 && char.clases.length < allClasses.length && !!eligible;
+    const canAddMc = comp.classEntries.length > 0 && comp.totalLevel < 20 && char.clases.length < allClasses.length && !!eligible;
 
     return `
       <div class="panel">
         <div class="panel-head">
-          <h2>Clases y Progresión Multiclase (Nivel Total: ${comp.totalLevel} / 20)</h2>
-          <button class="btn btn-primary btn-sm" onclick="addMulticlass()" ${canAddMc ? "" : "disabled"} title="${canAddMc ? "" : (comp.novState ? "El Novice no puede multiclasear (usa los Catálogos del Super Novice)" : comp.totalLevel >= 20 ? "Ya llegaste al nivel 20" : "Ninguna clase disponible cumple sus requisitos de característica")}">+ Añadir Multiclase</button>
+          <h2>Clases y Progresión Multiclase (Nivel Total: ${comp.classEntries.length ? comp.totalLevel : 0} / 20)</h2>
+          <button class="btn btn-primary btn-sm" onclick="addMulticlass()" ${canAddMc ? "" : "disabled"} title="${canAddMc ? "" : (!comp.classEntries.length ? "Primero selecciona tu clase inicial" : comp.novState ? "El Novice no puede multiclasear (usa los Catálogos del Super Novice)" : comp.totalLevel >= 20 ? "Ya llegaste al nivel 20" : "Ninguna clase disponible cumple sus requisitos de característica")}">+ Añadir Multiclase</button>
         </div>
         <div class="panel-body">
           ${comp.mcWarnings.length ? `
@@ -3481,6 +3556,23 @@
             </div>
           ` : ""}
 
+          ${comp.classEntries.length === 0 ? `
+            <div class="subcard">
+              <div class="subcard-head">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="tag tag-accent">Clase Inicial</span>
+                  <select onchange="changeClass(0, this.value)" style="font-weight:700;min-width:220px;">
+                    <option value="" selected>-- Seleccionar Clase --</option>
+                    ${allClasses.map(opt => `<option value="${opt.id}">${esc(opt.nombre)} (${opt.dado_golpe})</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:8px;font-size:12px;color:var(--ink-muted);">
+                Elige tu clase inicial para desbloquear puntos de golpe, competencias, subclases, equipo inicial y conjuros.
+              </div>
+            </div>
+          ` : ""}
+
           ${comp.classEntries.map(ce => {
             const c = ce.cl;
             const unlocked = (c.tabla_progresion || []).filter(r => r.nivel <= ce.nivel && r.rasgos && r.rasgos !== "—");
@@ -3491,6 +3583,7 @@
                   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                     <span class="tag ${ce.idx===0?'tag-accent':'tag-gold'}">${ce.idx===0 ? "Clase Inicial" : "Multiclase #" + ce.idx}</span>
                     <select onchange="changeClass(${ce.idx}, this.value)" style="font-weight:700;">
+                      ${ce.idx === 0 ? `<option value="">-- Sin clase --</option>` : ""}
                       ${allClasses.map(opt => { const why = opt.id === c.id ? "" : classLockReason(ce.idx, opt.id, comp); return `<option value="${opt.id}" ${opt.id===c.id?"selected":""} ${why?"disabled":""}>${why?"🔒 ":""}${esc(opt.nombre)} (${opt.dado_golpe})${why?" — "+esc(why):""}</option>`; }).join("")}
                     </select>
                     <div style="display:inline-flex;align-items:center;gap:5px;">
@@ -3670,12 +3763,13 @@
         <div class="panel">
           <div class="panel-head">
             <h2>Trasfondo</h2>
-            <button class="btn btn-sm" onclick="openBgDetail()">Leer ficha completa</button>
+            <button class="btn btn-sm" onclick="openBgDetail()" ${bg ? "" : "disabled"}>Leer ficha completa</button>
           </div>
           <div class="panel-body">
             <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Selecciona tu Trasfondo (25 opciones):</label>
             <select style="width:100%;margin-bottom:10px;" onchange="selectBackground(this.value)">
-              ${bgs.map(t => `<option value="${t.id}" ${t.id===char.trasfondoId?"selected":""}>${esc(fixName(t.nombre))} [${esc(t.categoria)}]</option>`).join("")}
+              <option value="" ${!char.trasfondoId?"selected":""}>-- Seleccionar Trasfondo --</option>
+              ${bgs.map(t => `<option value="${t.id}" ${t.id===Number(char.trasfondoId)?"selected":""}>${esc(fixName(t.nombre))} [${esc(t.categoria)}]</option>`).join("")}
             </select>
 
             ${bg ? `
@@ -4175,12 +4269,12 @@
     const lines = n => Array.from({ length: n }, () => `<div class="dnd-line"></div>`).join("");
     const mi = (char.magicItems || []).filter(x => x.nombre || x.desc), ca = (char.customAbilities || []).filter(x => x.nombre || x.desc);
     return `
-      <div class="dnd-box">
+      <div class="dnd-box p2-magic">
         <div class="dnd-box-title">Armas y Objetos Mágicos</div>
         ${mi.map(it => `<div style="margin-bottom:6px;">${itemPrintHeader(`<strong>${esc(it.nombre || "Sin nombre")}</strong>${it.bonus ? " [" + esc(it.bonus) + "]" : ""}${it.sinton ? " · Sintonizado" : ""}`, it)}${it.desc ? `<div class="pre-wrap">${boldMech(esc(it.desc))}</div>` : ""}</div>`).join("")}
         ${lines(mi.length ? 2 : 4)}
       </div>
-      <div class="dnd-box">
+      <div class="dnd-box p2-custom">
         <div class="dnd-box-title">Habilidades Especiales</div>
         ${ca.map(it => `<div style="margin-bottom:6px;">${itemPrintHeader(`<strong>${esc(it.nombre || "Sin nombre")}</strong>${it.usos && !it.usosMax ? " (" + esc(it.usos) + ")" : ""}`, it)}${it.desc ? `<div class="pre-wrap">${boldMech(esc(it.desc))}</div>` : ""}</div>`).join("")}
         ${lines(ca.length ? 2 : 4)}
@@ -5093,28 +5187,153 @@
       if (comp.toolExp.artificer) out.push(`<div style="margin:0 0 3px;"><strong>Artificiero N6</strong> — duplicas tu bonificador de competencia en las herramientas en las que eres competente.</div>`);
     }
     const bf = bgFeature(comp.bg); if (bf) { out.push(head("Trasfondo: " + fixName(comp.bg.nombre))); const bp = bgMechParts(comp.bg); if (bp.length) out.push(`<div style="margin:0 0 3px;">${bp.join(" &middot; ")}</div>`); const binfo = bf.desc ? usesInfo(bf.desc, comp, { nivel: comp.totalLevel }, bf.name) : { max: 0, tag: "" }; out.push(`<div style="margin:0 0 4px;">${headerRow(`<strong>${esc(fixName(bf.name))}</strong>`, binfo.max, binfo.tag)}<div>${boldMech(esc(bf.desc))}</div></div>`); }
-    if (UI.sheetIncludePage2) out.push(`<div style="margin-top:7px;font-style:italic;color:#66584b;">Rasgos de clase y subclase: ver "Progresión Detallada" en la Hoja 2.</div>`);
+    if (UI.sheetIncludePage2) out.push(`<div style="margin-top:7px;font-style:italic;color:#66584b;">Rasgos de clase y subclase: ver "Progresión Detallada" en la Hoja 2 / Hoja 3.</div>`);
     return out.join("");
   }
 
   // =========================================================================
   // AJUSTE DE LA HOJA A UNA PÁGINA CARTA
   // =========================================================================
+  function splitPage2ToPage3IfNeeded(H, W) {
+    const p2 = document.querySelector('.sheet-wrap .dnd-sheet[data-sheet-kind="page2"]');
+    if (!p2) return;
+
+    // 1. Limpiar cualquier Hoja 3 generada en un cálculo previo y restaurar la Hoja 2 original
+    document.querySelectorAll('.sheet-wrap [data-auto-p3="1"]').forEach(n => n.remove());
+    const p2Left = p2.querySelector("[data-p2-left]");
+    const p2Right = p2.querySelector("[data-p2-right]");
+    if (!p2Left || !p2Right) return;
+    if (p2._origLeftHTML !== undefined) {
+      p2Left.innerHTML = p2._origLeftHTML;
+      p2Right.innerHTML = p2._origRightHTML;
+    } else {
+      p2._origLeftHTML = p2Left.innerHTML;
+      p2._origRightHTML = p2Right.innerHTML;
+    }
+
+    // 2. Medir si la Hoja 2 (columna izq. o der.) cabe cómodamente con escala >= 0.80
+    const COMFORT_MIN = 0.80;
+    p2.style.zoom = ""; p2.style.transform = ""; p2.style.minHeight = "0";
+    p2.style.setProperty("width", (W / COMFORT_MIN) + "mm", "important");
+    const fitsComfortably = (p2.offsetHeight * COMFORT_MIN) <= (H * 0.985);
+    if (fitsComfortably) return;
+
+    const progBox = p2Right.querySelector(".p2-prog");
+    const optsBox = p2Right.querySelector(".p2-opts");
+    const optsHTML = optsBox ? optsBox.outerHTML : "";
+    const classBlocks = progBox ? [...progBox.querySelectorAll(".p2-class-block")].map(blk => ({
+      title: blk.dataset.classTitle || "",
+      items: [...blk.querySelectorAll("li[data-prog-item]")].map(li => ({
+        html: li.outerHTML,
+        weight: Math.max(70, (li.textContent || "").length + 40)
+      }))
+    })).filter(b => b.items.length) : [];
+
+    // 3. Reorganizar Hoja 2 en dos columnas limpias (Izq: Historia/Aliados; Der: Objetos Mágicos + Habilidades Especiales)
+    const magicBox = p2Left.querySelector(".p2-magic");
+    const customBox = p2Left.querySelector(".p2-custom");
+    p2Right.innerHTML = "";
+    if (magicBox) p2Right.appendChild(magicBox);
+    if (customBox) p2Right.appendChild(customBox);
+
+    if (!classBlocks.length && !optsHTML) return;
+
+    const refNote = document.createElement("div");
+    refNote.style.cssText = "margin-top:6px;font-style:italic;color:#66584b;font-size:9.5px;text-align:right;";
+    refNote.textContent = "Progresión detallada de clase y subclase: continúa en la Hoja 3.";
+    p2Right.appendChild(refNote);
+
+    // 4. Construir Hoja 3 dedicada a doble columna balanceada (sin cortar ningún rasgo entre columnas)
+    const col1Parts = [];
+    const col2Parts = [];
+    const optsWeight = optsBox ? Math.max(180, (optsBox.textContent || "").length) : 0;
+    const totalProgWeight = classBlocks.reduce((sum, b) => sum + 60 + b.items.reduce((s2, it) => s2 + it.weight, 0), 0);
+    const targetCol1 = (optsWeight + totalProgWeight) / 2;
+
+    let acc1 = 0;
+    if (optsHTML) {
+      col1Parts.push(optsHTML);
+      acc1 += optsWeight;
+    }
+
+    const col1Blocks = [];
+    const col2Blocks = [];
+    let onCol2 = acc1 >= targetCol1;
+
+    classBlocks.forEach(blk => {
+      let cur1 = [], cur2 = [];
+      blk.items.forEach(it => {
+        if (!onCol2 && (acc1 + it.weight * 0.55 <= targetCol1 || (cur1.length === 0 && col1Blocks.length === 0 && !optsHTML))) {
+          cur1.push(it.html);
+          acc1 += it.weight;
+        } else {
+          onCol2 = true;
+          cur2.push(it.html);
+        }
+      });
+      if (cur1.length) col1Blocks.push({ title: blk.title, items: cur1 });
+      if (cur2.length) col2Blocks.push({ title: cur1.length ? `${blk.title} (cont.)` : blk.title, items: cur2 });
+    });
+
+    const renderBlocks = blocks => blocks.map(b => `
+      <div style="margin-bottom:7px;">
+        <strong style="color:#7d1f1b;">${esc(b.title)}</strong>
+        <ul style="margin:3px 0 0 15px;padding:0;">${b.items.join("")}</ul>
+      </div>`).join("");
+
+    if (col1Blocks.length) {
+      col1Parts.push(`<div class="dnd-box"><div class="dnd-box-title">Progresión Detallada por Clase</div>${renderBlocks(col1Blocks)}</div>`);
+    }
+    if (col2Blocks.length) {
+      col2Parts.push(`<div class="dnd-box"><div class="dnd-box-title">Progresión Detallada${col1Blocks.length ? " (cont.)" : " por Clase"}</div>${renderBlocks(col2Blocks)}</div>`);
+    }
+
+    const p3 = document.createElement("div");
+    p3.className = "dnd-sheet page-break";
+    p3.setAttribute("data-sheet-kind", "page3-auto");
+    p3.setAttribute("data-auto-p3", "1");
+    p3.innerHTML = `
+      <div class="dnd-banner">
+        <div class="dnd-char-name">
+          <div class="big">${esc(p2.dataset.charName || "Sin Nombre")}</div>
+          <div class="cap">Hoja 3 — Progresión de Clase y Subclase</div>
+        </div>
+        <div class="dnd-banner-grid" style="grid-template-columns:1fr;">
+          <div class="dnd-field">
+            <div class="v">${esc(p2.dataset.jobBanner || "Sin clase")}</div>
+            <div class="l">Rasgos de Clase y Subclase (Nivel Total ${esc(p2.dataset.totalLvl || "1")})</div>
+          </div>
+        </div>
+      </div>
+      <div class="dnd-cols" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:10px;line-height:1.42;">
+        <div>${col1Parts.join("")}</div>
+        <div>${col2Parts.join("")}</div>
+      </div>
+    `;
+
+    const p2Anchor = p2.parentNode.classList.contains("fit-wrap") ? p2.parentNode : p2;
+    p2Anchor.insertAdjacentElement("afterend", p3);
+  }
+
   function fitSheets() {
-    const sheets = [...document.querySelectorAll(".sheet-wrap .dnd-sheet")]; if (!sheets.length) return;
     const mm = n => { const d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;height:" + n + "mm;width:1px"; document.body.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return h; };
     const H = mm(259), W = 200, Z = !!(window.CSS && CSS.supports && CSS.supports("zoom", "1"));
+    splitPage2ToPage3IfNeeded(H, W);
+
+    const sheets = [...document.querySelectorAll(".sheet-wrap .dnd-sheet")]; if (!sheets.length) return;
     sheets.forEach(el => {
       let wrap = el.parentNode.classList.contains("fit-wrap") ? el.parentNode : null;
       if (!wrap) {
-        wrap = document.createElement("div"); wrap.className = "fit-wrap" + (el.classList.contains("page-break") ? " page-break" : "");
+        wrap = document.createElement("div");
+        wrap.className = "fit-wrap" + (el.classList.contains("page-break") ? " page-break" : "");
+        if (el.getAttribute("data-auto-p3") === "1") wrap.setAttribute("data-auto-p3", "1");
         el.classList.remove("page-break"); el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
       }
-      const isSpell = !!el.querySelector(".dnd-spell-grid"), W1 = mm(W);
+      const isSpell = !!el.querySelector(".dnd-spell-grid");
       el.style.zoom = ""; el.style.transform = ""; el.style.minHeight = "0"; el.style.setProperty("width", W + "mm", "important");
       let s = 1, nat = el.offsetHeight, fits = nat <= H * 0.985;
       if (!fits) {
-        const minS = isSpell ? 0.82 : 0.55;
+        const minS = isSpell ? 0.82 : 0.62;
         for (s = 0.98; s >= minS - 1e-6; s -= 0.02) {
           el.style.setProperty("width", (W / s) + "mm", "important"); nat = el.offsetHeight;
           if (nat * s <= H * 0.985) { fits = true; break; }
@@ -5444,6 +5663,7 @@
               <div><label style="font-size:12px;font-weight:700;">Nombre del Jugador:</label><input type="text" style="width:100%;" value="${esc(char.jugador)}" oninput="charSetQuiet('jugador', this.value)" onchange="charSetQuiet('jugador', this.value)"></div>
               <div><label style="font-size:12px;font-weight:700;">Alineamiento:</label>
                 <select style="width:100%;" onchange="charSetQuiet('alineamiento', this.value)">
+                  <option value="" ${!char.alineamiento?"selected":""}>-- Seleccionar Alineamiento --</option>
                   ${ALIGNMENTS.map(a => `<option value="${esc(a)}" ${char.alineamiento===a?"selected":""}>${esc(a)}</option>`).join("")}
                 </select>
               </div>
@@ -5518,13 +5738,13 @@
         return `<li style="margin-bottom:3px;">${headerRow(`<strong>${esc(inf.name)}</strong>`, info.max, info.tag)}<div>${boldMech(esc(inf.desc))}</div></li>`;
       }).join("")}</ul></div>`);
     }
-    return sections.length ? `<div class="dnd-box"><div class="dnd-box-title">Estilos y Opciones de Clase</div>${sections.join("")}</div>` : "";
+    return sections.length ? `<div class="dnd-box p2-opts"><div class="dnd-box-title">Estilos y Opciones de Clase</div>${sections.join("")}</div>` : "";
   }
 
   function renderHojaTab(comp) {
     const allSpells = DATA.hechizos || [];
-    const jobBanner = comp.classEntries.map(ce => `${ce.cl.nombre} ${ce.nivel}${ce.sub ? " (" + fixName(ce.sub.nombre) + ")" : ""}`).join(" / ");
-    const raceBanner = comp.race ? fixName(comp.race.nombre) + (comp.subrace ? " — " + fixName(comp.subrace.nombre) : "") + (comp.dragonAncestryObj ? " (" + comp.dragonAncestryObj.id + ")" : "") : "";
+    const jobBanner = comp.classEntries.map(ce => `${ce.cl.nombre} ${ce.nivel}${ce.sub ? " (" + fixName(ce.sub.nombre) + ")" : ""}`).join(" / ") || "Sin clase";
+    const raceBanner = comp.race ? fixName(comp.race.nombre) + (comp.subrace ? " — " + fixName(comp.subrace.nombre) : "") + (comp.dragonAncestryObj ? " (" + comp.dragonAncestryObj.id + ")" : "") : "Sin raza";
 
     const spellsByLvl = {};
     for (let l = 0; l <= 9; l++) spellsByLvl[l] = [];
@@ -5704,9 +5924,9 @@
     `;
 
     const nItems = comp.classEntries.reduce((a, ce) => a + featureItems(ce).length, 0);
-    const detailChars = nItems > 34 ? 320 : nItems > 22 ? 460 : nItems > 12 ? 600 : 760;
+    const detailChars = nItems > 34 ? 440 : nItems > 22 ? 540 : nItems > 12 ? 660 : 800;
     const page2 = UI.sheetIncludePage2 ? `
-      <div class="dnd-sheet page-break">
+      <div class="dnd-sheet page-break" data-sheet-kind="page2" data-char-name="${esc(char.nombre || "Sin Nombre")}" data-job-banner="${esc(jobBanner)}" data-total-lvl="${comp.totalLevel}">
         <div class="dnd-banner">
           <div class="dnd-char-name">
             <div class="big">${esc(char.nombre || "Sin Nombre")}</div>
@@ -5721,24 +5941,24 @@
             <div class="dnd-field"><div class="v">${esc(char.pelo || "—")}</div><div class="l">Pelo</div></div>
           </div>
         </div>
-        <div class="dnd-cols" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:10px;line-height:1.42;">
-          <div>
-            <div class="dnd-box">
-              <div class="dnd-box-title">Historia y Trasfondo (${esc(comp.bg ? fixName(comp.bg.nombre) : "")})</div>
+        <div class="dnd-cols p2-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:10px;line-height:1.42;">
+          <div data-p2-left>
+            <div class="dnd-box p2-historia">
+              <div class="dnd-box-title">Historia y Trasfondo (${esc(comp.bg ? fixName(comp.bg.nombre) : "Sin trasfondo")})</div>
               ${bgMechParagraphHTML(comp)}<div class="pre-wrap">${esc(char.historia || "Sin historia registrada.")}</div>
             </div>
-            ${char.aliados ? `<div class="dnd-box"><div class="dnd-box-title">Aliados y Organizaciones</div><div class="pre-wrap">${esc(char.aliados)}</div></div>` : ""}
+            ${char.aliados ? `<div class="dnd-box p2-aliados"><div class="dnd-box-title">Aliados y Organizaciones</div><div class="pre-wrap">${esc(char.aliados)}</div></div>` : ""}
             ${sheetExtraBoxesHTML()}
           </div>
-          <div>
+          <div data-p2-right>
             ${sheetClassOptsHTML(comp)}
-            <div class="dnd-box">
+            <div class="dnd-box p2-prog">
               <div class="dnd-box-title">Progresión Detallada por Clase</div>
-              ${comp.classEntries.map(ce => `
-                <div style="margin-bottom:7px;">
+              ${comp.classEntries.length === 0 ? `<div style="color:#66584b;font-style:italic;">Selecciona una clase para ver su progresión.</div>` : comp.classEntries.map(ce => `
+                <div class="p2-class-block" data-class-title="${esc(ce.cl.nombre + " Nivel " + ce.nivel + (ce.sub ? " — " + fixName(ce.sub.nombre) : ""))}" style="margin-bottom:7px;">
                   <strong style="color:#7d1f1b;">${esc(ce.cl.nombre)} Nivel ${ce.nivel}${ce.sub ? " — " + esc(fixName(ce.sub.nombre)) : ""}</strong>
                   <ul style="margin:3px 0 0 15px;padding:0;">
-                    ${featureItems(ce).map(it => `<li style="margin-bottom:5px;">${featureLiHTML(it, comp, ce, detailChars)}</li>`).join("")}
+                    ${featureItems(ce).map(it => `<li data-prog-item style="margin-bottom:5px;">${featureLiHTML(it, comp, ce, detailChars)}</li>`).join("")}
                   </ul>
                 </div>
               `).join("")}
@@ -6025,7 +6245,7 @@
       if (opt) {
         const lv = (char.clases || []).reduce((a, c) => a + (Number(c.nivel) || 1), 0) || 1;
         const c0 = char.clases && char.clases[0] ? getClassById(char.clases[0].classId) : null;
-        opt.textContent = `${val || "Sin nombre"} — ${c0 ? c0.nombre : ""} Nv.${lv}`;
+        opt.textContent = `${val || "Sin nombre"} — ${c0 ? c0.nombre : "Sin clase"} Nv.${lv}`;
       }
       const rbar = document.getElementById("rosterBar");
       if (rbar) rbar.dataset.sig = "";
@@ -6069,7 +6289,7 @@
   };
   window.autoAssignRolled = function() {
     if (!char.rolledPool || char.rolledPool.length < 6) return;
-    const fc = getClassById(char.clases[0].classId);
+    const fc = char.clases && char.clases[0] ? getClassById(char.clases[0].classId) : null;
     const prioMap = {
       "Artificiero": ["INT","CON","DES","SAB","CAR","FUE"],
       "Bárbaro":     ["FUE","CON","DES","SAB","CAR","INT"],
@@ -6108,7 +6328,7 @@
   };
   window.setHpMethod = function(m) { char.hpMethod = m; saveChar(); render(); };
 
-  window.selectRace = function(id) { char.razaId = Number(id); char.subrazaIdx = 0; saveChar(); render(); };
+  window.selectRace = function(id) { char.razaId = id ? Number(id) : null; char.subrazaIdx = 0; saveChar(); render(); };
   window.pickRaceResult = function(raceId, subIdx) {
     char.razaId = Number(raceId);
     char.subrazaIdx = Number(subIdx) || 0;
@@ -6125,6 +6345,13 @@
   };
 
   window.changeClass = function(idx, classId) {
+    if (!classId) {
+      if (idx === 0) {
+        char.clases = [{ classId: null, nivel: 1, subclaseId: null }];
+        saveChar(); render();
+      }
+      return;
+    }
     const why = classLockReason(idx, classId, computeCharacter());
     if (why) { toast("No disponible: " + why); render(); return; }
     char.clases[idx].classId = Number(classId);
@@ -6198,7 +6425,7 @@
     saveChar(); render();
   };
 
-  window.selectBackground = function(id) { char.trasfondoId = Number(id); saveChar(); render(); };
+  window.selectBackground = function(id) { char.trasfondoId = id ? Number(id) : null; saveChar(); render(); };
   window.toggleSkill = function(name) {
     const comp = computeCharacter();
     const st = comp.skillMap[name];
@@ -6527,6 +6754,17 @@
     document.getElementById("modalBg").classList.add("open");
   };
   window.closeModal = function() { document.getElementById("modalBg").classList.remove("open"); };
+  window.openDataWarningsModal = function() {
+    if (!DATA_WARNINGS.length) { toast("Sin avisos de integridad de datos"); return; }
+    openModal(`Validador de Datos (${DATA_WARNINGS.length} aviso${DATA_WARNINGS.length === 1 ? "" : "s"})`, `
+      <div class="callout callout-warn" style="margin-top:0;">
+        Se detectaron posibles colisiones de ID o referencias rotas al cargar los archivos de <code>datos/</code>. Revísalos si agregaste o editaste hechizos, armas o subclases recientemente:
+      </div>
+      <ul style="margin:8px 0 0 18px;font-size:12.5px;line-height:1.5;">
+        ${DATA_WARNINGS.map(w => `<li style="margin-bottom:4px;">${esc(w)}</li>`).join("")}
+      </ul>
+    `);
+  };
   window.openRaceDetail = function() { const r = getRace(); if (r) openModal(`${r.nombre} [${r.categoria}]`, formatFullProse(r.descripcion)); };
   window.openBgDetail = function() { const bg = getBackground(); if (bg) openModal(`Trasfondo: ${bg.nombre}`, formatFullProse(bg.descripcion)); };
   window.openClassDetail = function(classId, section) {
@@ -6772,7 +7010,9 @@
     let pending = list.length;
     const done = () => {
       if (--pending === 0) {
+        _compatCollisions = [];
         compat();
+        validateDataIntegrity();
         char = sanitizeCharClasses(char);
         render();
       }
